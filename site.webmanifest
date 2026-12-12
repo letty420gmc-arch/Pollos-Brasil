@@ -1,0 +1,13 @@
+{
+  "name": "BIGUER · Santa Cruz",
+  "short_name": "BIGUER",
+  "description": "No vendemos hamburguesas, hacemos BIGUERS. Pedí por WhatsApp o con BigIA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fcf4c4",
+  "theme_color": "#f79837",
+  "icons": [
+    { "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

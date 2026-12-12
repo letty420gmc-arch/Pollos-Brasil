@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-BO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f79837">
+<title>Seguí tu Biguer · BIGUER</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#f79837;--deep:#a8490c;--wine:#231b16;--cream:#fcf4c4;--cream2:#f1e3a0;--paper:#fcf8cd;--ink:#2b2520;--wa:#25d366;--charcoal:#333}
+*{box-sizing:border-box}body{margin:0;font:400 16px/1.55 "DM Sans",system-ui,sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{background:var(--red);color:var(--wine);text-align:center;padding:28px 20px 90px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.brand img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 2px var(--wine)}.brand span{font-family:Anton,Impact,sans-serif;font-size:1.5rem}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.4rem,9vw,4rem);line-height:.95;margin:26px 0 8px;color:var(--paper);text-shadow:0 .06em 0 var(--deep)}
+.sub{margin:0;font-weight:700}
+.motif{height:34px;background:var(--charcoal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='34'%3E%3Ctext x='6' y='25' font-family='Impact,Anton,sans-serif' font-size='22' fill='%23f79837'%3EBIGUER%3C/text%3E%3Ccircle cx='150' cy='17' r='4' fill='%23fcf8cd'/%3E%3C/svg%3E") repeat-x;background-size:170px 34px}
+.card{max-width:560px;margin:-70px auto 40px;background:#fffaf0;border-radius:24px;box-shadow:0 30px 60px -20px rgba(35,27,22,.45);padding:24px;position:relative}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.code{font-family:Anton,Impact,sans-serif;font-size:2rem;line-height:1}.no{opacity:.7;font-size:.9rem}
+.pill{background:var(--wine);color:var(--paper);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem}
+ol{list-style:none;padding:0;margin:24px 0}li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:8px 0;position:relative}
+li::before{content:"";position:absolute;left:13px;top:-10px;height:20px;width:2px;background:var(--cream2)}li:first-child::before{display:none}
+.b{width:28px;height:28px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+li.done .b{background:var(--red);color:var(--wine)}li.cur .b{background:var(--wine);color:var(--paper);animation:p 1.6s infinite}
+li.todo{opacity:.45}li time{font-size:.85rem;opacity:.7}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(247,152,55,.7)}70%{box-shadow:0 0 0 10px rgba(247,152,55,0)}100%{box-shadow:0 0 0 0 rgba(247,152,55,0)}}
+.items{border-top:2px dashed var(--cream2);padding-top:12px}.items div{display:flex;justify-content:space-between;padding:3px 0}.tot{font-weight:700;border-top:2px dashed var(--cream2);margin-top:8px;padding-top:8px}
+.eta{background:var(--cream);border-radius:14px;padding:12px 14px;margin:16px 0;font-weight:700}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;border-radius:999px;padding:14px 20px;font-weight:700;text-decoration:none;margin-top:10px}
+.wa{background:var(--wa);color:#08311a}.home{background:var(--wine);color:var(--cream)}
+.cancel{background:#fde0dd;color:#a3261c;border-radius:14px;padding:14px;margin:16px 0;font-weight:700}
+.empty{text-align:center}.empty p{font-size:3rem;margin:0}
+.load{text-align:center;opacity:.7;padding:30px 0}
+@media (prefers-reduced-motion:reduce){li.cur .b{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/assets/img/logo.png" alt="" width="40" height="40"><span>BIGUER</span></a>
+  <h1 id="h">Seguí tu Biguer</h1>
+  <p class="sub" id="s">Buscando tu pedido…</p>
+</header>
+<div class="motif" aria-hidden="true"></div>
+<main class="card" id="card" aria-live="polite"><p class="load">Cargando…</p></main>
+<script src="/js/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.BIGUER_CONFIG || {};
+  var GENERAL_WA = "59175345585";
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var HEAD = {
+    new: ["¡Recibimos tu pedido!", "La sucursal lo va a confirmar en un ratito."],
+    confirmed: ["¡Pedido confirmado!", "Ya está en la fila de la plancha."],
+    preparing: ["Armando tu Biguer", "Pan brioche listo, carne en camino."],
+    cooking: ["En la plancha 🔥", "Smasheando tu carne ahora mismo."],
+    ready: ["¡Listo!", "Tu pedido ya está listo."],
+    out_for_delivery: ["En camino 🛵", "Tu Biguer ya salió hacia vos."],
+    delivered: ["¡Buen provecho! 🧡", "Gracias por elegir BIGUER."],
+    cancelled: ["Pedido cancelado", "Escribinos si tenés dudas."]
+  };
+  var LABEL = { new: "Recibido", confirmed: "Confirmado", preparing: "Preparando", cooking: "En la plancha", ready: "Listo", out_for_delivery: "En camino", delivered: "Entregado" };
+  var timer = null;
+  function hm(d) { return new Date(d).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", timeZone: "America/La_Paz" }); }
+  function money(n) { return "Bs " + (Math.round(n * 100) / 100); }
+  function notFound() {
+    $("#h").textContent = "No encontramos ese pedido";
+    $("#s").textContent = "Revisá el link o escribinos.";
+    $("#card").innerHTML = '<div class="empty"><p>🍔</p><p style="font-size:1rem">No pudimos encontrar ese pedido.</p><a class="btn home" href="/">Volver a BIGUER</a><a class="btn wa" href="https://wa.me/' + GENERAL_WA + '">Escribir por WhatsApp</a></div>';
+  }
+  function render(o) {
+    var h = HEAD[o.status] || HEAD.new;
+    $("#h").textContent = h[0]; $("#s").textContent = h[1];
+    document.title = h[0] + " · " + o.code + " · BIGUER";
+    var steps = ["new", "confirmed", "preparing", "cooking", "ready"].concat(o.service === "delivery" ? ["out_for_delivery", "delivered"] : ["delivered"]);
+    var at = {}; (o.events || []).forEach(function (e) { at[e.status] = e.at; });
+    var cur = steps.indexOf(o.status);
+    var tl = o.status === "cancelled" ? '<div class="cancel">Pedido cancelado' + (o.cancel_reason ? ": " + esc(o.cancel_reason) : "") + "</div>" :
+      "<ol>" + steps.map(function (s, i) {
+        var cls = i < cur || (i === cur && s === "delivered") ? "done" : i === cur ? "cur" : "todo";
+        var label = s === "delivered" && o.service !== "delivery" ? "Entregado" : LABEL[s];
+        return '<li class="' + cls + '"><span class="b">' + (cls === "done" ? "✓" : i + 1) + "</span><span>" + label + "</span>" + (at[s] ? "<time>" + hm(at[s]) + "</time>" : "<span></span>") + "</li>";
+      }).join("") + "</ol>";
+    var eta = "";
+    if (["new", "confirmed", "preparing", "cooking"].indexOf(o.status) >= 0) {
+      var base = o.scheduled_for ? new Date(o.scheduled_for) : new Date(new Date(o.created_at).getTime() + (o.store.prep_minutes || 20) * 60000);
+      eta = '<div class="eta">⏰ Listo aprox. a las ' + hm(base) + (o.service === "delivery" ? " (más el viaje)" : "") + "</div>";
+    }
+    var items = (o.items || []).map(function (i) { return "<div><span>" + i.qty + "× " + esc(i.name) + "</span></div>"; }).join("");
+    var wa = "https://wa.me/" + encodeURIComponent(o.store.whatsapp) + "?text=" + encodeURIComponent("¡Hola BIGUER! Consulto por mi pedido " + o.code);
+    $("#card").innerHTML = '<div class="row"><div><div class="code">' + esc(o.code) + '</div><div class="no">Pedido #' + esc(o.order_no) + " · " + esc(o.store.name) + " · " + esc(o.first_name) + '</div></div><span class="pill">' + (o.service === "delivery" ? "🛵 Delivery" : "🏃 Para recoger") + "</span></div>" + tl + eta +
+      '<div class="items">' + items + (o.delivery_fee > 0 ? "<div><span>Delivery</span><span>" + money(o.delivery_fee) + "</span></div>" : "") + '<div class="tot"><span>Total</span><span>' + money(o.total) + "</span></div></div>" +
+      '<a class="btn wa" href="' + wa + '" target="_blank" rel="noopener">Preguntar por ' + esc(o.code) + " por WhatsApp</a>";
+    if (o.status === "delivered" || o.status === "cancelled") { clearInterval(timer); timer = null; }
+  }
+  function load() {
+    if (!/^[0-9a-f-]{36}$/i.test(t) || !CFG.supabaseUrl) return notFound();
+    fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/track_order", { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey }, body: JSON.stringify({ token: t }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (o) { if (o && o.code) render(o); else if (!document.querySelector(".code")) notFound(); })
+      .catch(function () { if (!document.querySelector(".code")) notFound(); });
+  }
+  load(); timer = setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>
