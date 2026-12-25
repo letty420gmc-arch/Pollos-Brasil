@@ -11,7 +11,7 @@ Sitio de **Pollo Brasil** (pollo a la brasa y hamburguesas, Santa Cruz de la Sie
 
 ## Funciones
 
-- Carrusel hero, promos por día (martes / jueves / viernes, horario America/La_Paz), menú con categorías, combos, reels de TikTok y sucursales con estado abierto/cerrado.
+- Hero del asador con la promo de hoy en vivo, promos por día (martes / jueves / viernes, horario America/La_Paz), menú con categorías, combos, reels de TikTok y sucursales con estado abierto/cerrado.
 - Carrito en `localStorage` (`pb_cart`), compartido entre el sitio y el asistente. "Mi pedido" guarda los últimos 3 pedidos (`pb_orders`).
 - Embudo de 4 pasos que arma el mensaje y abre `wa.me` con el número de la sucursal.
 - Brasil-IA: busca en el menú, arma el carrito, confirma y genera el enlace de WhatsApp. **Los precios y totales los calcula el código, nunca el modelo.** El pedido solo se envía cuando el cliente responde "sí" a la lectura final, y esto lo verifica el servidor.
