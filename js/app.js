@@ -56,10 +56,11 @@
   function addToCart(id, qty = 1, silent) {
     if (!CAT[id]) return;
     const bad = promoDayOk(id);
-    if (bad) { toast(`${CAT[id].name}: solo los ${bad} 🗓️`); return; }
+    if (bad) { toast(`${CAT[id].name}: solo los ${bad} 🗓️`); return false; }
     cart[id] = Math.min(50, (cart[id] || 0) + qty);
     saveCart();
     if (!silent) { toast(`✓ ${CAT[id].name} agregado`); const b = $("#cartCount"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+    return true;
   }
   function setQty(id, q) { if (q <= 0) delete cart[id]; else cart[id] = Math.min(50, q); saveCart(); }
   function setCart(obj) { cart = {}; for (const [id, q] of Object.entries(obj || {})) if (CAT[id] && q > 0) cart[id] = Math.min(50, q | 0); saveCart(); }
@@ -108,52 +109,43 @@
   });
   $("#mnav").addEventListener("click", (e) => { if (e.target.closest("a,button")) { $("#mnav").hidden = true; $("#burger").setAttribute("aria-expanded", "false"); } });
 
-  /* ---------- hero carousel ---------- */
-  const slides = $$(".slide"), dotsEl = $("#dots");
-  let cur = 0, timer, paused = false, heroVisible = true;
-  slides.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.setAttribute("role", "tab"); b.setAttribute("aria-label", s.getAttribute("aria-label"));
-    b.setAttribute("aria-selected", i === 0); b.tabIndex = i === 0 ? 0 : -1;
-    b.addEventListener("click", () => { go(i); restart(); });
-    dotsEl.appendChild(b);
-  });
-  function syncTone() {
-    const light = slides[cur].dataset.tone === "light";
-    hdr.classList.toggle("on-light", light && !hdr.classList.contains("solid"));
-    $(".hero").classList.toggle("on-light", light);
-  }
+  /* ---------- hero: video, "hoy" ticket ---------- */
+  const heroEl = $(".hero"), heroVid = $("#heroVid");
+  let heroVisible = true;
   function syncVideos() {
-    slides.forEach((s, i) => $$("video", s).forEach((v) => {
-      if (i === cur && heroVisible && !reduced) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); }
-      else v.pause();
-    }));
+    if (!heroVid) return;
+    if (heroVisible && !reduced && !document.hidden) heroVid.play().catch(() => {}); else heroVid.pause();
   }
-  function go(i) {
-    slides[cur].classList.remove("is-active"); slides[cur].inert = true;
-    cur = (i + slides.length) % slides.length;
-    slides[cur].classList.add("is-active"); slides[cur].inert = false;
-    $$("button", dotsEl).forEach((b, k) => { b.setAttribute("aria-selected", k === cur); b.tabIndex = k === cur ? 0 : -1; });
-    syncTone(); syncVideos();
-  }
-  function restart() { clearInterval(timer); if (!reduced) timer = setInterval(() => { if (!paused && !document.hidden) go(cur + 1); }, 6500); }
-  const heroEl = $(".hero");
-  heroEl.addEventListener("mouseenter", () => (paused = true));
-  heroEl.addEventListener("mouseleave", () => (paused = false));
-  heroEl.addEventListener("focusin", () => (paused = true));
-  heroEl.addEventListener("focusout", () => (paused = false));
-  dotsEl.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { go(cur + (e.key === "ArrowRight" ? 1 : -1)); $$("button", dotsEl)[cur].focus(); restart(); }
-  });
-  let sx = null;
-  $("#slides").addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
-  $("#slides").addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); restart(); } sx = null; });
   new IntersectionObserver((en) => { heroVisible = en[0].isIntersecting; syncVideos(); }).observe(heroEl);
-  slides.forEach((s, i) => { if (i) s.inert = true; });
-
-  /* ---------- QR ---------- */
-  if (sessionStorage.getItem("pb_qr_x")) $("#qr").hidden = true;
-  $(".qr__x").addEventListener("click", () => { $("#qr").hidden = true; sessionStorage.setItem("pb_qr_x", 1); });
+  function nextPromo() {
+    const d = nowLocal().day;
+    for (let k = 1; k <= 7; k++) { const w = P.weekly.find((x) => x.day === (d + k) % 7); if (w) return { w, k }; }
+    return null;
+  }
+  function renderToday() {
+    const el = $("#today"); if (!el) return;
+    const tp = todayPromo(), t = nowLocal();
+    const close = toMin(P.branches[0].close), open = toMin(P.branches[0].open);
+    if (tp) {
+      let left = "";
+      if (t.min >= open && t.min < close) { const m = close - t.min; left = `Quedan ${m >= 60 ? Math.floor(m / 60) + " h " : ""}${m % 60} min de promo`; }
+      else if (t.min < open) left = `Desde las ${P.branches[0].open}`;
+      else left = "Ya cerramos por hoy";
+      el.innerHTML = `<span class="ticket__tag">Hoy ${esc(tp.name.toLowerCase())}</span>
+        <div class="ticket__b"><b class="ticket__t">${esc(tp.title)}</b><small>${esc(left)}</small></div>
+        <div class="ticket__p"><small>Bs</small><b>${tp.price}</b>${tp.was ? `<s>Bs ${tp.was}</s>` : ""}</div>
+        <button class="ticket__add" data-add="${esc(tp.id)}" aria-label="Agregar ${esc(tp.title)}">+</button>`;
+      el.classList.add("is-live");
+    } else {
+      const n = nextPromo(); if (!n) { el.hidden = true; return; }
+      const when = n.k === 1 ? "Mañana" : "El " + n.w.name.toLowerCase();
+      el.innerHTML = `<span class="ticket__tag">${esc(when)}</span>
+        <div class="ticket__b"><b class="ticket__t">${esc(n.w.title)}</b><small>Promo de los ${esc(n.w.name.toLowerCase())}</small></div>
+        <div class="ticket__p"><small>Bs</small><b>${n.w.price}</b></div>
+        <a class="ticket__add" href="#semana" aria-label="Ver promos de la semana">→</a>`;
+      el.classList.remove("is-live");
+    }
+  }
 
   /* ---------- branch selects + status ---------- */
   function fillBranchSelect(sel, withCall) {
@@ -166,15 +158,16 @@
     $("#openCount").textContent = s.n ? `${s.n} de ${P.branches.length} abiertas` : "Cerrado ahora";
     $("#ob-status").innerHTML = s.line;
     $("#nowpill").innerHTML = `${esc(s.t.hhmm)} en Santa Cruz · ${s.line}`;
-    $("#branches").innerHTML = P.branches.map((b) => {
+    $("#branches").innerHTML = P.branches.map((b, bi) => {
       const st = branchStatus(b, s.t);
       const dot = st.k === "open" ? "dot" : st.k === "soon" ? "dot dot--amber" : "dot dot--red";
       const wa = b.whatsapp || CFG.callCenter;
-      return `<article class="bcard"><span class="bstat bstat--${st.k}"><i class="${dot}"></i>${esc(st.label)}</span>
+      return `<article class="bcard tilt"><span class="bnum" aria-hidden="true">0${bi + 1}</span><span class="bstat bstat--${st.k}"><i class="${dot}"></i>${esc(st.label)}</span>
         <h3>${esc(b.name)}</h3><p>🕚 ${esc(b.open)} – ${esc(b.close)}</p>${b.address ? `<p>📍 ${esc(b.address)}</p>` : ""}
         <div class="bcard__f"><a href="${esc(b.maps)}" target="_blank" rel="noopener">Cómo llegar ↗</a>
         <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp ${esc(fmtPhone(wa))}${b.whatsapp ? "" : " (central)"}</a></div></article>`;
     }).join("");
+    renderToday();
     $("#ftrBranches").innerHTML = P.branches.map((b) => `<li><a href="#sucursales">${esc(b.name)}</a></li>`).join("");
     const keepA = $("#ob-branch").value, keepB = $("#fbranch").value;
     fillBranchSelect($("#ob-branch")); fillBranchSelect($("#fbranch"), true);
@@ -192,20 +185,23 @@
       { img: "assets/img/burger-brazuka.webp", t: "Hamburguesa Brazuka", p: 49, href: "#menu", tab: "hamburguesas" },
       { img: "assets/img/pollo-entero.webp", t: "Pollo entero", p: 169, href: "#menu", tab: "pollos" },
     ];
-    $("#offerRail").innerHTML = cards.map((c) => `<a class="ocard" href="${c.href}"${c.tab ? ` data-tab="${c.tab}"` : ""}><img src="/${c.img}" alt="${esc(c.t)}" loading="lazy" width="340" height="425"><span class="ocard__lbl">${esc(c.t)}<b>Bs ${c.p}</b></span></a>`).join("");
+    $("#offerRail").innerHTML = cards.map((c) => `<a class="ocard" href="${c.href}"${c.tab ? ` data-tab="${c.tab}"` : ""}><span class="tape" aria-hidden="true"></span><img src="/${c.img}" alt="${esc(c.t)}" loading="lazy" width="340" height="425"><span class="ocard__lbl">${esc(c.t)}<b>Bs ${c.p}</b></span></a>`).join("");
   }
   function renderWeekly() {
     const d = nowLocal().day;
+    const order = [1, 2, 3, 4, 5, 6, 0], ab = ["D", "L", "M", "M", "J", "V", "S"];
+    $("#days").innerHTML = order.map((k) => {
+      const w = P.weekly.find((x) => x.day === k);
+      return `<span class="day${w ? " day--promo" : ""}${k === d ? " is-today" : ""}" title="${esc(DAYS[k])}${w ? ": " + esc(w.title) : ""}"><b>${ab[k]}</b>${k === d ? `<svg class="circle" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c15 0 26 11 26 25S45 56 29 56 4 45 5 30 16 5 33 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>` : ""}${w ? `<i>Bs ${w.price}</i>` : ""}</span>`;
+    }).join("");
     let list = P.weekly.slice();
     if (matchMedia("(max-width: 760px)").matches) list.sort((a, b) => (b.day === d) - (a.day === d));
     $("#weekly").innerHTML = list.map((w) => {
       const today = w.day === d;
-      const save = w.was ? `<span class="save">Ahorrás Bs ${w.was - w.price}</span>` : "";
-      return `<article class="wcard${today ? " is-today" : ""}">${today ? `<span class="today-tag">Hoy</span>` : ""}
+      return `<article class="wcard${today ? " is-today" : ""}">${today ? `<span class="today-tag">¡Hoy!</span>` : ""}
         <div class="wcard__img"><img src="/${esc(w.img)}" alt="${esc(w.name + ": " + w.title)}" loading="lazy" width="400" height="300"></div>
         <div class="wcard__b"><span class="wcard__day">${esc(w.name)}</span><h3 class="wcard__t">${esc(w.title)}</h3><p class="wcard__d">${esc(w.desc)}</p>
-        <div class="wcard__p"><small>Bs</small><b>${w.price}</b>${w.was ? `<s>Bs ${w.was}</s>` : ""}</div>${save}
-        <div class="wcard__go"><a href="#menu" data-tab="${esc(w.cats[0])}">Ver pollos →</a>${today ? `<button class="plus" data-add="${esc(w.id)}" aria-label="Agregar ${esc(w.title)}">+</button>` : ""}</div></div></article>`;
+        <div class="wcard__go"><div class="wcard__p"><small>Bs</small><b>${w.price}</b>${w.was ? `<s>Bs ${w.was}</s>` : ""}</div>${today ? `<button class="plus" data-add="${esc(w.id)}" aria-label="Agregar ${esc(w.title)}">+</button>` : `<span class="wcard__only">solo los ${esc(w.name.toLowerCase())}</span>`}</div></div></article>`;
     }).join("");
   }
   let curTab = P.menu[0].id, showAll = false;
@@ -217,10 +213,10 @@
     const cat = P.menu.find((c) => c.id === curTab);
     const phone = matchMedia("(max-width: 760px)").matches;
     const items = phone && !showAll ? cat.items.slice(0, 6) : cat.items;
-    $("#mlist").innerHTML = items.map((it) => `<div class="mitem">
+    $("#mlist").innerHTML = items.map((it, i) => `<div class="mitem" style="--i:${i}">
       ${it.img ? `<img class="mitem__img" src="/${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" width="88" height="88">` : `<div class="mitem__ph" aria-hidden="true">${esc(it.name.split(" ")[0])}</div>`}
-      <div><h3 class="mitem__n">${esc(it.name)}${it.hot ? '<span class="tag">Nuevo</span>' : ""}${it.veg ? '<span class="tag tag--veg">Sin carne</span>' : ""}${it.kids ? '<span class="tag tag--kids">Niños</span>' : ""}</h3><p class="mitem__d">${esc(it.desc)}</p></div>
-      <div class="mitem__r"><span class="mitem__p">${money(it.price)}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}">+</button></div></div>`).join("");
+      <div><h3 class="mitem__n">${esc(it.name)}${it.hot ? '<span class="tag">Nuevo</span>' : ""}${it.veg ? '<span class="tag tag--veg">Sin carne</span>' : ""}${it.kids ? '<span class="tag tag--kids">Niños</span>' : ""}</h3><p class="mitem__d">${esc(it.desc)}</p></div><span class="mitem__lead" aria-hidden="true"></span>
+      <div class="mitem__r"><span class="mitem__p"><small>Bs</small>${it.price}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}">+</button></div></div>`).join("");
     const more = $("#mmore");
     more.hidden = !(phone && !showAll && cat.items.length > 6);
     more.textContent = `Ver los ${cat.items.length} ↓`;
@@ -267,13 +263,13 @@
   }
   function wireReveal() {
     const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-    $$(".reveal").forEach((el) => io.observe(el));
+    $$(".reveal, [data-stagger], .display, .eyebrow").forEach((el) => { el.classList.add("rv"); io.observe(el); });
   }
 
   /* ---------- rails ---------- */
   function railArrows() {
     const r = $("#offerRail"), l = $(".rail-arrow--l"), rr = $(".rail-arrow--r");
-    l.hidden = r.scrollLeft < 10; rr.hidden = r.scrollLeft + r.clientWidth >= r.scrollWidth - 10;
+    l.disabled = r.scrollLeft < 10; rr.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 10;
   }
 
   /* ---------- funnel ---------- */
@@ -559,7 +555,7 @@
 
   /* ---------- global delegation ---------- */
   document.addEventListener("click", (e) => {
-    const add = e.target.closest("[data-add]"); if (add) { e.preventDefault(); addToCart(add.dataset.add); return; }
+    const add = e.target.closest("[data-add]"); if (add) { e.preventDefault(); if (addToCart(add.dataset.add)) fly(e, add); return; }
     const q = e.target.closest("[data-q]"); if (q) { setQty(q.dataset.q, (cart[q.dataset.q] || 0) + +q.dataset.d); return; }
     if (e.target.closest("[data-chat]")) { e.preventDefault(); if ($("#mnav")) $("#mnav").hidden = true; openChat(); return; }
     const tab = e.target.closest("[data-tab]"); if (tab) selectTab(tab.dataset.tab);
@@ -577,14 +573,127 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("#drawer").hidden) closeDrawer(); else if (!chat.hidden) closeChat(); else if (!$("#mnav").hidden) { $("#mnav").hidden = true; $("#burger").setAttribute("aria-expanded", "false"); } } });
   document.addEventListener("visibilitychange", syncVideos);
   addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("scroll", syncTone, { passive: true });
   $("#offerRail").addEventListener("scroll", railArrows, { passive: true });
   window.addEventListener("storage", (e) => { if (e.key === CART_KEY) { try { cart = JSON.parse(e.newValue || "{}"); } catch (x) {} renderCartUI(); } });
+
+  /* ======================================================================
+   * Motion: embers, kinetic type, parallax, progress, count-up, fly-to-cart,
+   * magnetic buttons, tilt. Everything is skipped with prefers-reduced-motion.
+   * ==================================================================== */
+  function fly(e, from) {
+    if (reduced) return;
+    const target = $("#cartBtn").getBoundingClientRect();
+    const r = from.getBoundingClientRect();
+    const x0 = e.clientX || r.left + r.width / 2, y0 = e.clientY || r.top + r.height / 2;
+    const x1 = target.left + target.width / 2, y1 = target.top + target.height / 2;
+    const el = document.createElement("span"); el.className = "flyer"; el.textContent = "🍗"; document.body.appendChild(el);
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 140;
+    el.animate([
+      { transform: `translate(${x0}px,${y0}px) scale(.6) rotate(0)`, opacity: 0 },
+      { transform: `translate(${mx}px,${my}px) scale(1.5) rotate(-200deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${x1}px,${y1}px) scale(.4) rotate(-380deg)`, opacity: .9 },
+    ], { duration: 820, easing: "cubic-bezier(.5,0,.3,1)" }).onfinish = () => { el.remove(); const c = $("#cartBtn"); c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); };
+  }
+  function splitWords() {
+    let n = 0;
+    $$(".split").forEach((el) => {
+      const txt = el.textContent; el.textContent = ""; el.classList.add("is-split");
+      el.setAttribute("aria-hidden", "true");
+      for (const ch of txt) {
+        const s = document.createElement("span"); s.className = "ch"; s.textContent = ch === " " ? "\u00a0" : ch;
+        s.style.setProperty("--i", n++); el.appendChild(s);
+      }
+    });
+    document.documentElement.style.setProperty("--chars", n);
+  }
+  function embers(canvas) {
+    const ctx = canvas.getContext("2d"); let W, H, dpr, parts = [], run = true, raf;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const spawn = (y) => ({ x: Math.random() * W, y: y == null ? H + 10 : y, r: .6 + Math.random() * 2.4, vy: .35 + Math.random() * 1.1, vx: (Math.random() - .5) * .3, w: Math.random() * 6.28, life: 1, hue: 20 + Math.random() * 30 });
+    size(); addEventListener("resize", size);
+    const N = innerWidth < 760 ? 38 : 80;
+    for (let i = 0; i < N; i++) parts.push(spawn(Math.random() * H));
+    function tick() {
+      if (!run) return;
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+      for (const p of parts) {
+        p.w += .03; p.x += p.vx + Math.sin(p.w) * .45; p.y -= p.vy; p.life = Math.min(1, p.y / H + .15);
+        if (p.y < -10) Object.assign(p, spawn());
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        g.addColorStop(0, `hsla(${p.hue},100%,70%,${.9 * p.life})`); g.addColorStop(1, `hsla(${p.hue},100%,50%,0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    tick();
+    return (on) => { if (on && !run) { run = true; tick(); } else if (!on) { run = false; cancelAnimationFrame(raf); } };
+  }
+  function countUp(el) {
+    const to = +el.dataset.count, t0 = performance.now(), dur = 1100;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function FX() {
+    renderToday();
+    const root = document.documentElement;
+    if (reduced) { root.classList.add("ready"); return; }
+    splitWords();
+    requestAnimationFrame(() => root.classList.add("ready"));
+    const toggle = embers($("#embers"));
+    new IntersectionObserver((en) => toggle(en[0].isIntersecting)).observe(heroEl);
+    // count-up
+    const cio = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); } }), { threshold: .6 });
+    $$("[data-count]").forEach((el) => cio.observe(el));
+    // scroll: progress, hero parallax, band skew by velocity
+    const bar = $("#progress"), stage = $(".hero__stage"), copy = $(".hero__copy"), bands = $(".bands");
+    let lastY = scrollY, vel = 0, ticking = false;
+    function frame() {
+      ticking = false;
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      if (y < innerHeight * 1.2 && innerWidth > 860) {
+        const k = y / innerHeight;
+        stage.style.setProperty("--py", (y * .18).toFixed(1) + "px");
+        copy.style.opacity = String(Math.max(0, 1 - k * 1.1));
+        copy.style.transform = `translateY(${(y * .3).toFixed(1)}px)`;
+      }
+      vel += ((y - lastY) - vel) * .2; lastY = y;
+      bands.style.setProperty("--skew", Math.max(-6, Math.min(6, vel * .25)).toFixed(2) + "deg");
+      if (Math.abs(vel) > .1) { ticking = true; requestAnimationFrame(frame); }
+    }
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+    frame();
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine) return;
+    // mouse parallax in hero
+    heroEl.addEventListener("pointermove", (e) => {
+      const r = heroEl.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      $$("[data-depth]", heroEl).forEach((el) => { const d = +el.dataset.depth; el.style.setProperty("--mx", (nx * d).toFixed(1) + "px"); el.style.setProperty("--my", (ny * d).toFixed(1) + "px"); });
+      heroEl.style.setProperty("--gx", (e.clientX - r.left) + "px"); heroEl.style.setProperty("--gy", (e.clientY - r.top) + "px");
+    });
+    // magnetic buttons
+    document.addEventListener("pointermove", (e) => {
+      const m = e.target.closest(".mag");
+      $$(".mag.is-mag").forEach((o) => { if (o !== m) { o.classList.remove("is-mag"); o.style.transform = ""; } });
+      if (!m) return;
+      const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      m.classList.add("is-mag"); m.style.transform = `translate(${dx * .18}px,${dy * .28}px)`;
+    });
+    // tilt cards
+    document.addEventListener("pointermove", (e) => {
+      const c = e.target.closest(".tilt, .ccard, .ocard, .wcard");
+      $$(".is-tilt").forEach((o) => { if (o !== c) { o.classList.remove("is-tilt"); o.style.removeProperty("--rx"); o.style.removeProperty("--ry"); } });
+      if (!c) return;
+      const r = c.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      c.classList.add("is-tilt"); c.style.setProperty("--rx", (-ny * 7).toFixed(2) + "deg"); c.style.setProperty("--ry", (nx * 9).toFixed(2) + "deg");
+      c.style.setProperty("--lx", ((nx + .5) * 100).toFixed(0) + "%"); c.style.setProperty("--ly", ((ny + .5) * 100).toFixed(0) + "%");
+    });
+  }
 
   /* ---------- boot ---------- */
   $("#yr").textContent = new Date().getFullYear();
   renderTicker(); renderOffers(); renderWeekly(); renderMenu(); renderCombos(); renderReels(); renderStory();
   fillPicker(); renderBranches(); renderCartUI(); showStep(1);
-  wireVideos(); wireReveal(); railArrows(); onScroll(); syncTone(); syncVideos(); restart();
+  wireVideos(); wireReveal(); railArrows(); onScroll(); syncVideos(); FX();
   setInterval(renderBranches, 60000);
 })();

@@ -4,7 +4,7 @@ Sitio de **Pollo Brasil** (pollo a la brasa y hamburguesas, Santa Cruz de la Sie
 
 ## Stack
 
-- HTML + CSS + JavaScript sin build (`index.html`, `css/styles.css`, `js/app.js`).
+- HTML + CSS + JavaScript sin build (`index.html`, `css/styles.css`, `js/app.js`). Diseño "el asador de noche": hero con el video real del asador, brasas animadas y la promo del día en vivo.
 - Todo el contenido (menú, precios, promos, sucursales, reels) vive en **`js/data.js`**, con la fuente de cada dato en un comentario.
 - Asistente: función serverless de Vercel `api/brasilia.js` (Anthropic o NVIDIA NIM), con streaming NDJSON.
 - Modo backend: `none`. No hay Supabase, panel `/admin` ni página de seguimiento. Los pedidos salen por WhatsApp a la sucursal elegida.
