@@ -70,54 +70,41 @@
 </div>
 
 <main id="main">
-<!-- HERO · el asador -->
+<!-- HERO · "ensartado": la palabra BRASA atravesada por el espiedo, con el video real del asador adentro de las letras -->
 <section class="hero" id="top">
   <h1 class="sr">Pollo Brasil · pollo a la brasa y hamburguesas en Santa Cruz de la Sierra</h1>
-  <div class="hero__amb" aria-hidden="true"></div>
+  <div class="hero__coals" aria-hidden="true"></div>
   <canvas class="embers" id="embers" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
   <div class="hero__in wrap">
-    <div class="hero__copy">
-      <p class="hero__loc" data-in="0"><span class="flagdot" aria-hidden="true"><i></i><i></i><i></i></span><span>Santa Cruz de la Sierra · <b data-count="4">4</b> sucursales</span></p>
-      <p class="hero__t" aria-hidden="true">
-        <span class="ln"><span class="split">Pollo a la</span></span>
-        <span class="ln ln--fire"><span class="split fire">brasa</span></span>
-        <span class="ln ln--hand"><span class="hand" data-in="5">al estilo Brasil</span></span>
-      </p>
-      <p class="hero__sub" data-in="6">Cada cuarto sale del asador con <b>papa frita, plátano, fideo y arroz</b>. Pedilo por WhatsApp o vení a cualquiera de nuestras sucursales, de 11:00 a 23:00.</p>
+    <div class="hero__meta" data-in="0">
+      <p class="hero__loc"><span class="flagdot" aria-hidden="true"><i></i><i></i><i></i></span><span>Santa Cruz de la Sierra · <b data-count="4">4</b> sucursales</span></p>
+      <ul class="hero__facts" aria-label="Datos de Pollo Brasil">
+        <li>11:00–23:00 todos los días</li><li>Parque para los peques</li><li>Aire acondicionado</li><li>Delivery y recojo</li>
+      </ul>
+    </div>
+
+    <div class="spit" id="spit" aria-hidden="true">
+      <p class="spit__pre"><span class="split">Pollo a la</span></p>
+      <p class="spit__quote">“Probablemente este sea el mejor pollo…”<small>@pollo.brasil · TikTok</small></p>
+      <div class="spit__word">
+        <canvas class="spit__cv" id="spitCv"></canvas>
+        <span class="spit__fallback fire">BRASA</span>
+        <video id="heroVid" class="spit__src" muted playsinline loop autoplay preload="auto" poster="/assets/hero/asador.webp" width="540" height="680"><source src="/assets/hero/asador.mp4" type="video/mp4"></video>
+      </div>
+      <p class="spit__hand"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M112 50C86 56 46 50 22 22M22 22l2 17M22 22l17 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>al estilo Brasil</span></p>
+    </div>
+
+    <div class="hero__rail">
+      <p class="hero__sub" data-in="6">Cada cuarto sale del asador con <b>papa frita, plátano, fideo y arroz</b>. Pedilo por WhatsApp o vení a cualquiera de nuestras sucursales.</p>
       <div class="hero__cta" data-in="7">
         <a class="btn btn--flame btn--lg mag" href="#pedir" data-funnel><span>Pedí por WhatsApp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="btn btn--line btn--lg mag" href="#menu">Ver el menú</a>
       </div>
       <div class="ticket" id="today" data-in="8"></div>
     </div>
-
-    <div class="hero__stage" aria-hidden="true">
-      <img class="floater floater--a" src="/assets/hero/float-salsa.webp" width="300" height="533" alt="" data-depth="18">
-      <img class="floater floater--b" src="/assets/hero/float-jueves.webp" width="300" height="533" alt="" data-depth="-14">
-      <div class="arch" data-depth="6">
-        <video id="heroVid" muted playsinline loop autoplay preload="auto" poster="/assets/hero/asador.webp" width="540" height="680"><source src="/assets/hero/asador.mp4" type="video/mp4"></video>
-        <span class="arch__heat"></span>
-      </div>
-      <svg class="stamp" viewBox="0 0 200 200">
-        <defs><path id="circ" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
-        <circle cx="100" cy="100" r="98" fill="#ffc300"/>
-        <circle cx="100" cy="100" r="88" fill="none" stroke="#005e00" stroke-width="2" stroke-dasharray="3 5"/>
-        <text font-family="DM Sans, sans-serif" font-weight="700" font-size="16" fill="#005e00" letter-spacing="2"><textPath href="#circ" textLength="462" lengthAdjust="spacing">DEL ASADOR · A TU MESA · POLLO BRASIL ·</textPath></text>
-        <text x="100" y="118" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="52" fill="#005e00">🍗</text>
-      </svg>
-      <p class="quote">“Probablemente este sea el mejor pollo…”<small>— @pollo.brasil en TikTok</small></p>
-    </div>
   </div>
-
-  <ul class="hero__facts wrap" aria-label="Datos de Pollo Brasil">
-    <li><b>11:00–23:00</b><span>todos los días</span></li>
-    <li><b>Parque</b><span>para los peques</span></li>
-    <li><b>Aire</b><span>acondicionado</span></li>
-    <li><b>Delivery</b><span>y recojo</span></li>
-  </ul>
-  <a class="cue" href="#pedido" aria-label="Bajar"><span></span></a>
 </section>
 
 <!-- BRAZIL BANDS -->
