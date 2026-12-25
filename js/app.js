@@ -136,6 +136,7 @@
         <div class="ticket__p"><small>Bs</small><b>${tp.price}</b>${tp.was ? `<s>Bs ${tp.was}</s>` : ""}</div>
         <button class="ticket__add" data-add="${esc(tp.id)}" aria-label="Agregar ${esc(tp.title)}">+</button>`;
       el.classList.add("is-live");
+      sticker(`Hoy`, tp.price, tp.name);
     } else {
       const n = nextPromo(); if (!n) { el.hidden = true; return; }
       const when = n.k === 1 ? "Mañana" : "El " + n.w.name.toLowerCase();
@@ -144,7 +145,12 @@
         <div class="ticket__p"><small>Bs</small><b>${n.w.price}</b></div>
         <a class="ticket__add" href="#semana" aria-label="Ver promos de la semana">→</a>`;
       el.classList.remove("is-live");
+      sticker(n.k === 1 ? "Mañana" : n.w.name.slice(0, 3), n.w.price, "promo");
     }
+  }
+  function sticker(top, price, small) {
+    const st = $("#sticker"); if (!st) return;
+    st.innerHTML = `<span>${esc(top)}</span><b><small>Bs</small>${price}</b><small>${esc(small)}</small>`;
   }
 
   /* ---------- branch selects + status ---------- */
@@ -628,171 +634,6 @@
     tick();
     return (on) => { if (on && !run) { run = true; tick(); } else if (!on) { run = false; cancelAnimationFrame(raf); } };
   }
-  /* ---------- hero: "ensartado" ----------
-   * BRASA drawn on a canvas, with the asador footage clipped inside the letters and a steel spit
-   * through the middle. Letters spin up on the spit when the page loads, turn with the scroll,
-   * spin when the pointer brushes them and roll in a slow wave every few seconds. */
-  function spit() {
-    const box = $("#spit"), wrap = $(".spit__word", box), cv = $("#spitCv"), vid = heroVid;
-    const ctx = cv && cv.getContext && cv.getContext("2d");
-    if (!ctx) { box.classList.add("spit--nocv"); return { on() {}, scroll() {} }; }
-    const TXT = "BRASA", N = TXT.length, TAU = Math.PI * 2;
-    const poster = new Image(); poster.src = "/assets/hero/asador.webp";
-    const fill = document.createElement("canvas"), fx = fill.getContext("2d");
-    const mask = document.createElement("canvas"), mk = mask.getContext("2d");
-    const FONT = (px) => `400 ${px}px "Lilita One", "Arial Rounded MT Bold", sans-serif`;
-    let W = 0, H = 0, dpr = 1, fs = 100, stretch = 1, base = 0, axis = 0, hCap = 0, pad = 0, rodT = 4;
-    let xs = [], ws = [], t0 = 0, run = false, raf = 0, scrollK = 0, px = 0, py = 0, tx = 0, ty = 0, laid = false;
-    const spins = new Array(N).fill(-1e9);
-    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-    const back = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
-    const inOut = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-
-    function layout() {
-      dpr = Math.min(2, devicePixelRatio || 1);
-      W = wrap.clientWidth; if (!W) return;
-      const mob = innerWidth < 760;
-      ctx.font = FONT(100);
-      const m = ctx.measureText(TXT), cap100 = m.actualBoundingBoxAscent || 70;
-      pad = Math.max(18, W * .045);
-      fs = (W - pad * 2) / m.width * 100;
-      let cap = cap100 / 100 * fs;
-      const maxCap = innerHeight * (mob ? .26 : innerHeight < 820 ? .31 : .4);
-      if (cap > maxCap) { fs *= maxCap / cap; cap = maxCap; }
-      stretch = mob ? clamp(innerHeight * .25 / cap, 1, 2.1) : 1;
-      hCap = cap * stretch;
-      rodT = Math.max(4, fs * .026);
-      H = Math.ceil(hCap + fs * .1);
-      base = H - fs * .05; axis = base - hCap * .5;
-      ctx.font = FONT(fs);
-      const tw = ctx.measureText(TXT).width, x0 = (W - tw) / 2;
-      xs = []; ws = [];
-      for (let i = 0; i < N; i++) { xs.push(x0 + ctx.measureText(TXT.slice(0, i)).width); ws.push(ctx.measureText(TXT[i]).width); }
-      for (const c of [cv, fill, mask]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-      cv.style.height = H + "px";
-      laid = true;
-    }
-
-    function angle(i, t) {
-      if (reduced) return 0;
-      const p = clamp((t - 650 - i * 120) / 950);
-      let a = p <= 0 ? -Math.PI / 2 : (1 - back(p)) * -Math.PI / 2;
-      a += scrollK * Math.PI * (.55 + i * .16);
-      const wave = (t - 5200) % 9000, ws0 = i * 110;                     // idle roll, every 8 s
-      if (t > 5200 && wave > ws0 && wave < ws0 + 1300) a += TAU * inOut((wave - ws0) / 1300);
-      const sk = (t - spins[i]) / 1100; if (sk >= 0 && sk < 1) a += TAU * inOut(sk);
-      return a;
-    }
-
-    function letter(c, i, a, mode, off = 0) {
-      const cs = Math.cos(a), cx = xs[i] + ws[i] / 2, sx = 1 - .1 * Math.abs(Math.sin(a));
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.translate(cx + off, axis + off); c.scale(sx, cs); c.translate(-cx, -axis);
-      c.translate(0, base); c.scale(1, stretch);
-      if (mode === "fill") c.fillText(TXT[i], xs[i], 0); else c.strokeText(TXT[i], xs[i], 0);
-      return cs;
-    }
-
-    function rod(t) {
-      const grow = reduced ? 1 : clamp((t - 150) / 800), g = 1 - Math.pow(1 - grow, 3);
-      const x0 = pad * .3, x1 = x0 + (W - pad * .6) * g, y = axis, r = rodT / 2;
-      if (g <= 0) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = rodT * 1.5; ctx.shadowOffsetY = rodT * .5;
-      const mg = ctx.createLinearGradient(0, y - r, 0, y + r);
-      mg.addColorStop(0, "#4a3a2c"); mg.addColorStop(.28, "#f4e6c8"); mg.addColorStop(.5, "#9c8a70"); mg.addColorStop(1, "#1a120b");
-      ctx.fillStyle = mg; ctx.fillRect(x0, y - r, x1 - x0, rodT);
-      ctx.restore();
-      // threads moving along the rod = the spit turning
-      ctx.save(); ctx.beginPath(); ctx.rect(x0, y - r, x1 - x0, rodT); ctx.clip();
-      ctx.strokeStyle = "rgba(26,18,11,.45)"; ctx.lineWidth = Math.max(1, rodT * .18);
-      const step = rodT * 1.6, shift = reduced ? 0 : (t * .02) % step;
-      ctx.beginPath();
-      for (let x = x0 - step + shift; x < x1 + step; x += step) { ctx.moveTo(x, y + r); ctx.lineTo(x + rodT * .9, y - r); }
-      ctx.stroke(); ctx.restore();
-      // knob (left) and crank (right)
-      const knob = (x, R) => { const kg = ctx.createRadialGradient(x - R * .35, y - R * .35, R * .1, x, y, R); kg.addColorStop(0, "#fff3d6"); kg.addColorStop(.45, "#b49c7a"); kg.addColorStop(1, "#2a1c12"); ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); };
-      knob(x0, rodT * 1.25);
-      if (g >= 1) {
-        const R = rodT * 1.7, ang = reduced ? .6 : t * .0025, hx = x1 + Math.cos(ang) * R * 1.9, hy = y + Math.sin(ang) * R * 1.9;
-        ctx.strokeStyle = "#cdb894"; ctx.lineWidth = rodT * .55; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(hx, hy); ctx.stroke();
-        knob(x1, R * .8);
-        ctx.fillStyle = "#ffc300"; ctx.beginPath(); ctx.arc(hx, hy, rodT * .75, 0, TAU); ctx.fill();
-      }
-    }
-
-    function draw(t) {
-      if (!laid) return;
-      px += (tx - px) * .06; py += (ty - py) * .06;
-      const src = vid && vid.readyState >= 2 ? vid : (poster.complete && poster.naturalWidth ? poster : null);
-      // 1 · the footage, graded warm, slowly drifting
-      fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = "source-over";
-      fx.fillStyle = "#3a1a0a"; fx.fillRect(0, 0, fill.width, fill.height);
-      if (src) {
-        const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
-        const z = (reduced ? 1.1 : 1.12 + .04 * Math.sin(t / 3200)), sc = Math.max(fill.width / sw, fill.height / sh) * z;
-        const dw = sw * sc, dh = sh * sc;
-        const drift = reduced ? 0 : Math.sin(t / 4200) * .12;
-        const dx = (fill.width - dw) / 2 + px * fill.width * .05, dy = (fill.height - dh) * (.42 + drift) + py * fill.height * .25;
-        fx.filter = "contrast(1.35) saturate(1.25) brightness(1.05)"; fx.drawImage(src, dx, dy, dw, dh); fx.filter = "none";
-      }
-      const gr = fx.createLinearGradient(0, 0, 0, fill.height);
-      gr.addColorStop(0, "#ffd9a0"); gr.addColorStop(1, "#ff8a3c");
-      fx.globalCompositeOperation = "multiply"; fx.fillStyle = gr; fx.fillRect(0, 0, fill.width, fill.height);
-      fx.globalCompositeOperation = "screen"; const gl = fx.createLinearGradient(0, fill.height * .4, 0, fill.height);
-      gl.addColorStop(0, "rgba(255,120,30,0)"); gl.addColorStop(1, "rgba(255,120,30,.45)"); fx.fillStyle = gl; fx.fillRect(0, 0, fill.width, fill.height);
-      // 2 · letters as the mask (backs of turned letters are dimmer)
-      mk.setTransform(1, 0, 0, 1, 0, 0); mk.clearRect(0, 0, mask.width, mask.height); mk.font = FONT(fs);
-      const as = [];
-      for (let i = 0; i < N; i++) { const a = angle(i, t); as.push(a); mk.fillStyle = Math.cos(a) < 0 ? "rgba(0,0,0,.45)" : "#000"; letter(mk, i, a, "fill"); }
-      fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = "destination-in"; fx.drawImage(mask, 0, 0);
-      // 3 · light: a glint that travels across, and the spit's shadow on the letters
-      fx.globalCompositeOperation = "source-atop"; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!reduced) {
-        const gx = ((t / 5200) % 1) * W * 1.8 - W * .4, sg = fx.createLinearGradient(gx - 140, 0, gx + 140, H);
-        sg.addColorStop(0, "rgba(255,240,200,0)"); sg.addColorStop(.5, "rgba(255,240,200,.32)"); sg.addColorStop(1, "rgba(255,240,200,0)");
-        fx.fillStyle = sg; fx.fillRect(0, 0, W, H);
-      }
-      const sh = fx.createLinearGradient(0, axis, 0, axis + rodT * 3);
-      sh.addColorStop(0, "rgba(10,5,2,.55)"); sh.addColorStop(1, "rgba(10,5,2,0)"); fx.fillStyle = sh; fx.fillRect(0, axis, W, rodT * 3);
-      const top = fx.createLinearGradient(0, base - hCap, 0, base - hCap * .6);
-      top.addColorStop(0, "rgba(255,246,224,.22)"); top.addColorStop(1, "rgba(255,246,224,0)"); fx.fillStyle = top; fx.fillRect(0, 0, W, H);
-      // 4 · compose: offset outline (print misregistration), the filled word, the spit
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.font = FONT(fs); ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,195,0,.7)"; ctx.lineWidth = Math.max(1.5, fs * .007);
-      for (let i = 0; i < N; i++) letter(ctx, i, as[i], "stroke", fs * .022);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(fill, 0, 0);
-      // crisp rim on top of the fill
-      ctx.font = FONT(fs); ctx.strokeStyle = "rgba(20,8,2,.55)"; ctx.lineWidth = Math.max(1, fs * .006);
-      for (let i = 0; i < N; i++) letter(ctx, i, as[i], "stroke");
-      rod(t);
-    }
-
-    function tick(now) { if (!run) return; draw(now - t0); raf = requestAnimationFrame(tick); }
-    const still = () => draw(1e5);
-    function start() {
-      layout(); t0 = performance.now();
-      new ResizeObserver(() => { layout(); if (reduced || !run) still(); }).observe(wrap);
-      if (reduced) { still(); poster.onload = still; vid && vid.addEventListener("loadeddata", still); return; }
-      run = true; raf = requestAnimationFrame(tick);
-    }
-    (document.fonts && document.fonts.load ? Promise.race([document.fonts.load(FONT(100), TXT), new Promise((r) => setTimeout(r, 1800))]) : Promise.resolve()).then(start, start);
-
-    if (!reduced) {
-      const hit = (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left; for (let i = 0; i < N; i++) if (x >= xs[i] && x <= xs[i] + ws[i]) return i; return -1; };
-      const now = () => performance.now() - t0;
-      cv.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const i = hit(e); if (i >= 0 && now() - spins[i] > 1100) spins[i] = now(); });
-      cv.addEventListener("click", () => { const n = now(); for (let i = 0; i < N; i++) spins[i] = n + i * 90; });
-      heroEl.addEventListener("pointermove", (e) => { const r = heroEl.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; });
-    }
-    return {
-      on(v) { if (reduced) return; if (v && !run && laid) { run = true; raf = requestAnimationFrame(tick); } else if (!v) { run = false; cancelAnimationFrame(raf); } },
-      scroll(k) { scrollK = k; },
-    };
-  }
   function countUp(el) {
     const to = +el.dataset.count, t0 = performance.now(), dur = 1100;
     const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(step); };
@@ -801,26 +642,21 @@
   function FX() {
     renderToday();
     const root = document.documentElement;
-    if (reduced) { root.classList.add("ready"); spit(); return; }
+    if (reduced) { root.classList.add("ready"); return; }
     splitWords();
     requestAnimationFrame(() => root.classList.add("ready"));
-    const toggle = embers($("#embers")), sp = spit();
-    new IntersectionObserver((en) => { toggle(en[0].isIntersecting); sp.on(en[0].isIntersecting); }).observe(heroEl);
+    const stage = $("#stage");
     // count-up
     const cio = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); } }), { threshold: .6 });
     $$("[data-count]").forEach((el) => cio.observe(el));
-    // scroll: progress, the spit turns with the scroll, band skew by velocity
-    const bar = $("#progress"), bands = $(".bands"), rail = $(".hero__rail");
+    // scroll: progress, the plate turns with the scroll, band skew by velocity
+    const bar = $("#progress"), bands = $(".bands");
     let lastY = scrollY, vel = 0, ticking = false;
     function frame() {
       ticking = false;
       const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
       bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-      if (y < innerHeight * 1.2) {
-        const k = Math.min(1, y / heroEl.offsetHeight);
-        sp.scroll(k);
-        if (innerWidth > 860) { rail.style.opacity = String(Math.max(0, 1 - k * 1.6)); rail.style.transform = `translateY(${(y * .12).toFixed(1)}px)`; }
-      }
+      if (y < innerHeight * 1.2) heroEl.style.setProperty("--sr", (y * .35).toFixed(1) + "deg");   // the plate turns with the scroll
       vel += ((y - lastY) - vel) * .2; lastY = y;
       bands.style.setProperty("--skew", Math.max(-6, Math.min(6, vel * .25)).toFixed(2) + "deg");
       if (Math.abs(vel) > .1) { ticking = true; requestAnimationFrame(frame); }
@@ -831,7 +667,8 @@
     if (!fine) return;
     // mouse parallax in hero
     heroEl.addEventListener("pointermove", (e) => {
-      const r = heroEl.getBoundingClientRect();
+      const r = heroEl.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      stage.style.setProperty("--mx", (nx * 26).toFixed(1) + "px"); stage.style.setProperty("--my", (ny * 20).toFixed(1) + "px");
       heroEl.style.setProperty("--gx", (e.clientX - r.left) + "px"); heroEl.style.setProperty("--gy", (e.clientY - r.top) + "px");
     });
     // magnetic buttons

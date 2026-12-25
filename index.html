@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pollo Brasil · Pollo a la brasa y hamburguesas · Santa Cruz de la Sierra</title>
 <meta name="description" content="Pollo a la brasa y hamburguesas en Santa Cruz: 4 sucursales (Santos Dumont, El Palmar, Radial 13 y Mutualista), de 11:00 a 23:00. Los viernes tu cuarto a Bs 20. Pedí por WhatsApp.">
-<meta name="theme-color" content="#110a06">
+<meta name="theme-color" content="#ffc300">
 <link rel="canonical" href="https://pollo-brasil.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pollo Brasil">
@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/assets/hero/asador.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero/plato.webp" fetchpriority="high">
 <link rel="stylesheet" href="/css/styles.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Pollo Brasil","servesCuisine":["Pollo a la brasa","Hamburguesas"],
@@ -70,41 +70,49 @@
 </div>
 
 <main id="main">
-<!-- HERO · "ensartado": la palabra BRASA atravesada por el espiedo, con el video real del asador adentro de las letras -->
+<!-- HERO · "el cuarto completo": cartel en los colores del logo. El plato gira al centro y sus cuatro guarniciones orbitan alrededor. -->
 <section class="hero" id="top">
   <h1 class="sr">Pollo Brasil · pollo a la brasa y hamburguesas en Santa Cruz de la Sierra</h1>
-  <div class="hero__coals" aria-hidden="true"></div>
-  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
+  <div class="hero__bg" aria-hidden="true">
+    <svg class="hero__swoosh hero__swoosh--b" viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M0 240C140 120 300 300 600 60" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/></svg>
+    <svg class="hero__swoosh hero__swoosh--o" viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M0 120C180 280 380 0 600 160" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>
+  </div>
 
   <div class="hero__in wrap">
-    <div class="hero__meta" data-in="0">
-      <p class="hero__loc"><span class="flagdot" aria-hidden="true"><i></i><i></i><i></i></span><span>Santa Cruz de la Sierra · <b data-count="4">4</b> sucursales</span></p>
-      <ul class="hero__facts" aria-label="Datos de Pollo Brasil">
-        <li>11:00–23:00 todos los días</li><li>Parque para los peques</li><li>Aire acondicionado</li><li>Delivery y recojo</li>
-      </ul>
-    </div>
-
-    <div class="spit" id="spit" aria-hidden="true">
-      <p class="spit__pre"><span class="split">Pollo a la</span></p>
-      <p class="spit__quote">“Probablemente este sea el mejor pollo…”<small>@pollo.brasil · TikTok</small></p>
-      <div class="spit__word">
-        <canvas class="spit__cv" id="spitCv"></canvas>
-        <span class="spit__fallback fire">BRASA</span>
-        <video id="heroVid" class="spit__src" muted playsinline loop autoplay preload="auto" poster="/assets/hero/asador.webp" width="540" height="680"><source src="/assets/hero/asador.mp4" type="video/mp4"></video>
-      </div>
-      <p class="spit__hand"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M112 50C86 56 46 50 22 22M22 22l2 17M22 22l17 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>al estilo Brasil</span></p>
-    </div>
-
-    <div class="hero__rail">
-      <p class="hero__sub" data-in="6">Cada cuarto sale del asador con <b>papa frita, plátano, fideo y arroz</b>. Pedilo por WhatsApp o vení a cualquiera de nuestras sucursales.</p>
+    <div class="hero__copy">
+      <p class="hero__loc" data-in="0"><span class="flagdot" aria-hidden="true"><i></i><i></i><i></i></span><span>Santa Cruz de la Sierra · <b data-count="4">4</b> sucursales</span></p>
+      <p class="hero__t" aria-hidden="true">
+        <span class="hero__t1" data-in="1">Pollo a la</span>
+        <span class="hero__t2"><span class="split">brasa</span></span>
+        <span class="hero__t3" data-in="4">al estilo Brasil</span>
+      </p>
+      <p class="hero__sub" data-in="6">Cada cuarto sale del asador con <b>papa frita, plátano, fideo y arroz</b>. Pedilo por WhatsApp o vení a cualquiera de nuestras sucursales, de 11:00 a 23:00.</p>
       <div class="hero__cta" data-in="7">
-        <a class="btn btn--flame btn--lg mag" href="#pedir" data-funnel><span>Pedí por WhatsApp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="btn btn--line btn--lg mag" href="#menu">Ver el menú</a>
+        <a class="btn btn--deep btn--lg mag" href="#pedir" data-funnel><span>Pedí por WhatsApp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn--line-dark btn--lg mag" href="#menu">Ver el menú</a>
       </div>
       <div class="ticket" id="today" data-in="8"></div>
     </div>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="stage__disc">
+        <svg class="stage__ring" viewBox="0 0 400 400"><defs><path id="ringPath" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs><text><textPath href="#ringPath" textLength="1100" lengthAdjust="spacing">POLLO A LA BRASA · PAPA FRITA · PLÁTANO · FIDEO · ARROZ · DEL ASADOR A TU MESA ·</textPath></text></svg>
+      </div>
+      <div class="stage__plate"><img src="/assets/hero/plato.webp" width="596" height="563" alt="" fetchpriority="high"></div>
+      <div class="steam"><i></i><i></i><i></i></div>
+      <div class="orbit">
+        <figure class="side" style="--a:-58deg"><span class="side__in"><img src="/assets/hero/papa.webp" width="420" height="266" alt=""><figcaption>papa frita</figcaption></span></figure>
+        <figure class="side" style="--a:32deg"><span class="side__in"><img src="/assets/hero/platano.webp" width="368" height="300" alt=""><figcaption>plátano</figcaption></span></figure>
+        <figure class="side" style="--a:122deg"><span class="side__in"><img src="/assets/hero/fideo.webp" width="420" height="314" alt=""><figcaption>fideo</figcaption></span></figure>
+        <figure class="side" style="--a:212deg"><span class="side__in"><img src="/assets/hero/arroz.webp" width="320" height="245" alt=""><figcaption>arroz</figcaption></span></figure>
+      </div>
+      <div class="sticker" id="sticker"></div>
+    </div>
   </div>
+
+  <ul class="hero__facts wrap" aria-label="Datos de Pollo Brasil" data-in="9">
+    <li>11:00–23:00 todos los días</li><li>Parque para los peques</li><li>Aire acondicionado</li><li>Delivery y recojo</li>
+  </ul>
 </section>
 
 <!-- BRAZIL BANDS -->
