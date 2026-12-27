@@ -122,35 +122,38 @@
     for (let k = 1; k <= 7; k++) { const w = P.weekly.find((x) => x.day === (d + k) % 7); if (w) return { w, k }; }
     return null;
   }
-  function renderToday() {
-    const el = $("#today"); if (!el) return;
-    const tp = todayPromo(), t = nowLocal();
-    const close = toMin(P.branches[0].close), open = toMin(P.branches[0].open);
-    if (tp) {
-      let left = "";
-      if (t.min >= open && t.min < close) { const m = close - t.min; left = `Quedan ${m >= 60 ? Math.floor(m / 60) + " h " : ""}${m % 60} min de promo`; }
-      else if (t.min < open) left = `Desde las ${P.branches[0].open}`;
-      else left = "Ya cerramos por hoy";
-      el.innerHTML = `<span class="ticket__tag">Hoy ${esc(tp.name.toLowerCase())}</span>
-        <div class="ticket__b"><b class="ticket__t">${esc(tp.title)}</b><small>${esc(left)}</small></div>
-        <div class="ticket__p"><small>Bs</small><b>${tp.price}</b>${tp.was ? `<s>Bs ${tp.was}</s>` : ""}</div>
-        <button class="ticket__add" data-add="${esc(tp.id)}" aria-label="Agregar ${esc(tp.title)}">+</button>`;
-      el.classList.add("is-live");
-      sticker(`Hoy`, tp.price, tp.name);
-    } else {
-      const n = nextPromo(); if (!n) { el.hidden = true; return; }
-      const when = n.k === 1 ? "Mañana" : "El " + n.w.name.toLowerCase();
-      el.innerHTML = `<span class="ticket__tag">${esc(when)}</span>
-        <div class="ticket__b"><b class="ticket__t">${esc(n.w.title)}</b><small>Promo de los ${esc(n.w.name.toLowerCase())}</small></div>
-        <div class="ticket__p"><small>Bs</small><b>${n.w.price}</b></div>
-        <a class="ticket__add" href="#semana" aria-label="Ver promos de la semana">→</a>`;
-      el.classList.remove("is-live");
-      sticker(n.k === 1 ? "Mañana" : n.w.name.slice(0, 3), n.w.price, "promo");
+  // bento hero: the open-now tile, today's (or the next) promo and the branches, all from data.js and the Santa Cruz clock
+  function renderBento() {
+    $$("[data-price]").forEach((el) => { const it = CAT[el.dataset.price]; if (it) el.textContent = it.price; });
+    const s = openSummary(), t = s.t, b0 = P.branches[0], ob = $("#btOpen");
+    if (ob) {
+      const st = P.branches.map((b) => branchStatus(b, t)), soon = s.n && st.every((x) => !x.open || x.k === "soon");
+      const label = s.n ? (soon ? "Cierra pronto" : "Abierto ahora") : "Cerrado";
+      const sub = s.n ? `Hasta las ${b0.close} · ${s.n} de ${P.branches.length} sucursales abiertas`
+        : t.min < toMin(b0.open) ? `Abrimos a las ${b0.open} · ya podés dejar tu pedido` : `Volvemos mañana a las ${b0.open}`;
+      ob.className = "bt bt--b" + (s.n ? (soon ? " is-soon" : "") : " is-closed");
+      ob.innerHTML = `<small class="bt__k">Ahora en Santa Cruz</small><div class="bt__st"><i></i><span>${label}</span></div>
+        <div class="bt__clock">${esc(t.hhmm)}</div><p>${esc(sub)}</p>`;
     }
-  }
-  function sticker(top, price, small) {
-    const st = $("#sticker"); if (!st) return;
-    st.innerHTML = `<span>${esc(top)}</span><b><small>Bs</small>${price}</b><small>${esc(small)}</small>`;
+    const pb = $("#btPromo");
+    if (pb) {
+      const tp = todayPromo(), n = tp ? { w: tp, k: 0 } : nextPromo();
+      if (!n) pb.hidden = true;
+      else {
+        const w = n.w, it = CAT[w.id] || {}, parts = it.parts || [];
+        const was = w.was || parts.reduce((a, id) => a + (CAT[id] ? CAT[id].price : 0), 0);
+        const pic = parts.map((id) => CAT[id]).find((x) => x && x.cut);
+        const tag = n.k === 0 ? `Hoy es ${DAYS[t.day]}` : n.k === 1 ? "Mañana" : `El ${w.name.toLowerCase()} · en ${n.k} días`;
+        pb.className = "bt bt--d" + (n.k === 0 ? " is-today" : "");
+        pb.innerHTML = `<small class="bt__k">${esc(tag)}</small><h2 class="bt__t">${esc(w.title)}</h2><p>${esc(it.desc || "Promo de los " + w.name.toLowerCase())}</p>
+          <div class="bt__big">Bs ${w.price}${was > w.price ? ` <s>Bs ${was}</s>` : ""}
+          ${n.k === 0 ? `<button class="bt__plus" data-add="${esc(w.id)}" aria-label="Agregar ${esc(w.title)}">+</button>` : `<a class="bt__more" href="#semana" aria-label="Ver las promos de la semana">→</a>`}</div>
+          ${pic ? `<img class="bt__img" src="/${esc(pic.cut)}" alt="" loading="lazy">` : ""}`;
+      }
+    }
+    const gb = $("#btBranches");
+    if (gb) gb.innerHTML = `<small class="bt__k">Sucursales</small><ul>${P.branches.map((b) => `<li><i class="${branchStatus(b, t).open ? "" : "off"}"></i>${esc(b.name)}</li>`).join("")}</ul>
+      <div class="bt__n">${P.branches.length} <span>en Santa Cruz →</span></div>`;
   }
 
   /* ---------- branch selects + status ---------- */
@@ -173,7 +176,7 @@
         <div class="bcard__f"><a href="${esc(b.maps)}" target="_blank" rel="noopener">Cómo llegar ↗</a>
         <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp ${esc(fmtPhone(wa))}${b.whatsapp ? "" : " (central)"}</a></div></article>`;
     }).join("");
-    renderToday();
+    renderBento();
     $("#ftrBranches").innerHTML = P.branches.map((b) => `<li><a href="#sucursales">${esc(b.name)}</a></li>`).join("");
     const keepA = $("#ob-branch").value, keepB = $("#fbranch").value;
     fillBranchSelect($("#ob-branch")); fillBranchSelect($("#fbranch"), true);
@@ -688,23 +691,21 @@
     requestAnimationFrame(step);
   }
   function FX() {
-    renderToday();
+    renderBento();
     const root = document.documentElement;
     if (reduced) { root.classList.add("ready"); return; }
     splitWords();
     requestAnimationFrame(() => root.classList.add("ready"));
-    const stage = $("#stage");
     // count-up
     const cio = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); } }), { threshold: .6 });
     $$("[data-count]").forEach((el) => cio.observe(el));
-    // scroll: progress, the plate turns with the scroll, band skew by velocity
+    // scroll: progress, band skew by velocity
     const bar = $("#progress"), bands = $(".bands");
     let lastY = scrollY, vel = 0, ticking = false;
     function frame() {
       ticking = false;
       const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
       bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-      if (y < innerHeight * 1.2) heroEl.style.setProperty("--sr", (y * .35).toFixed(1) + "deg");   // the plate turns with the scroll
       vel += ((y - lastY) - vel) * .2; lastY = y;
       bands.style.setProperty("--skew", Math.max(-6, Math.min(6, vel * .25)).toFixed(2) + "deg");
       if (Math.abs(vel) > .1) { ticking = true; requestAnimationFrame(frame); }
@@ -713,12 +714,6 @@
     frame();
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (!fine) return;
-    // mouse parallax in hero
-    heroEl.addEventListener("pointermove", (e) => {
-      const r = heroEl.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
-      stage.style.setProperty("--mx", (nx * 26).toFixed(1) + "px"); stage.style.setProperty("--my", (ny * 20).toFixed(1) + "px");
-      heroEl.style.setProperty("--gx", (e.clientX - r.left) + "px"); heroEl.style.setProperty("--gy", (e.clientY - r.top) + "px");
-    });
     // magnetic buttons
     document.addEventListener("pointermove", (e) => {
       const m = e.target.closest(".mag");
@@ -743,5 +738,5 @@
   renderTicker(); renderOffers(); renderWeekly(); renderMenu(); renderCombos(); renderReels(); renderStory();
   fillPicker(); renderBranches(); renderCartUI(); showStep(1);
   wireVideos(); wireReveal(); railArrows(); onScroll(); syncVideos(); FX();
-  setInterval(renderBranches, 60000);
+  setInterval(renderBranches, 30000);
 })();

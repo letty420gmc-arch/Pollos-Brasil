@@ -4,14 +4,14 @@ Sitio de **Pollo Brasil** (pollo a la brasa y hamburguesas, Santa Cruz de la Sie
 
 ## Stack
 
-- HTML + CSS + JavaScript sin build (`index.html`, `css/styles.css`, `js/app.js`). Hero "el cuarto completo": un cartel en los colores del logo con el plato girando al centro y sus cuatro guarniciones (papa, plátano, fideo, arroz) orbitando alrededor. Las fotos recortadas están en `assets/hero/` (recortadas de `assets/img/`).
+- HTML + CSS + JavaScript sin build (`index.html`, `css/styles.css`, `js/app.js`). Hero "bento": el restaurante en una pantalla, en tiles: el asador en video, el más pedido y una hamburguesa con botón "Agregar", abierto/cerrado con la hora de Santa Cruz, la promo de hoy (o la próxima), el WhatsApp con su QR y las sucursales. Los tiles en vivo se arman en `renderBento()` desde `js/data.js`.
 - Todo el contenido (menú, precios, promos, sucursales, reels) vive en **`js/data.js`**, con la fuente de cada dato en un comentario.
 - Asistente: función serverless de Vercel `api/brasilia.js` (Anthropic o NVIDIA NIM), con streaming NDJSON.
 - Modo backend: `none`. No hay Supabase, panel `/admin` ni página de seguimiento. Los pedidos salen por WhatsApp a la sucursal elegida.
 
 ## Funciones
 
-- Hero del asador con la promo de hoy en vivo, promos por día (martes / jueves / viernes, horario America/La_Paz), la carta con tarjetas grandes por categoría (fotos recortadas en `assets/menu/`, precio en sticker, botón "Agregar" que pasa a − n + cuando el plato ya está en el pedido, y "¿Y para tomar?" con las sodas), combos, reels de TikTok y sucursales con estado abierto/cerrado.
+- Hero bento con estado abierto/cerrado y la promo de hoy en vivo, promos por día (martes / jueves / viernes, horario America/La_Paz), la carta con tarjetas grandes por categoría (fotos recortadas en `assets/menu/`, precio en sticker, botón "Agregar" que pasa a − n + cuando el plato ya está en el pedido, y "¿Y para tomar?" con las sodas), combos, reels de TikTok y sucursales con estado abierto/cerrado.
 - Carrito en `localStorage` (`pb_cart`), compartido entre el sitio y el asistente. "Mi pedido" guarda los últimos 3 pedidos (`pb_orders`).
 - Embudo de 4 pasos que arma el mensaje y abre `wa.me` con el número de la sucursal.
 - Brasil-IA: busca en el menú, arma el carrito, confirma y genera el enlace de WhatsApp. **Los precios y totales los calcula el código, nunca el modelo.** El pedido solo se envía cuando el cliente responde "sí" a la lectura final, y esto lo verifica el servidor.

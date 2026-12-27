@@ -70,49 +70,44 @@
 </div>
 
 <main id="main">
-<!-- HERO · "el cuarto completo": cartel en los colores del logo. El plato gira al centro y sus cuatro guarniciones orbitan alrededor. -->
+<!-- HERO · "bento": el restaurante entero en una pantalla. Cada tile contesta una pregunta antes de pedir:
+     ¿está rico? (el asador en vivo), ¿está abierto?, ¿cuánto sale?, ¿qué hay hoy?, ¿cómo pido?, ¿dónde queda? -->
 <section class="hero" id="top">
-  <h1 class="sr">Pollo Brasil · pollo a la brasa y hamburguesas en Santa Cruz de la Sierra</h1>
-  <div class="hero__bg" aria-hidden="true">
-    <svg class="hero__swoosh hero__swoosh--b" viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M0 240C140 120 300 300 600 60" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"/></svg>
-    <svg class="hero__swoosh hero__swoosh--o" viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M0 120C180 280 380 0 600 160" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/></svg>
-  </div>
-
-  <div class="hero__in wrap">
-    <div class="hero__copy">
-      <p class="hero__loc" data-in="0"><span class="flagdot" aria-hidden="true"><i></i><i></i><i></i></span><span>Santa Cruz de la Sierra · <b data-count="4">4</b> sucursales</span></p>
-      <p class="hero__t" aria-hidden="true">
-        <span class="hero__t1" data-in="1">Pollo a la</span>
-        <span class="hero__t2"><span class="split">brasa</span></span>
-        <span class="hero__t3" data-in="4">al estilo Brasil</span>
-      </p>
-      <p class="hero__sub" data-in="6">Cada cuarto sale del asador con <b>papa frita, plátano, fideo y arroz</b>. Pedilo por WhatsApp o vení a cualquiera de nuestras sucursales, de 11:00 a 23:00.</p>
-      <div class="hero__cta" data-in="7">
-        <a class="btn btn--deep btn--lg mag" href="#pedir" data-funnel><span>Pedí por WhatsApp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="btn btn--line-dark btn--lg mag" href="#menu">Ver el menú</a>
+  <div class="bento">
+    <article class="bt bt--a">
+      <video id="heroVid" class="bt__vid" src="/assets/hero/asador.mp4" poster="/assets/hero/asador.webp" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      <span class="bt__live"><i></i>En el asador</span>
+      <small class="bt__k">Pollo a la brasa · Santa Cruz de la Sierra</small>
+      <h1 class="bt__h">Dorado lento, <em>al estilo Brasil.</em></h1>
+      <p class="bt__sub">Cada cuarto sale con papa frita, plátano, fideo y arroz. Delivery, recojo o en cualquiera de nuestras 4 sucursales.</p>
+      <div class="bt__cta">
+        <a class="bt__go" href="#pedir" data-funnel>Pedí por WhatsApp <span aria-hidden="true">→</span></a>
+        <a class="bt__ghost" href="#menu">Ver el menú</a>
       </div>
-      <div class="ticket" id="today" data-in="8"></div>
+    </article>
+    <div class="bt bt--c">
+      <small class="bt__k">El más pedido</small>
+      <h2 class="bt__t">Cuarto completo</h2>
+      <img class="bt__img" src="/assets/menu/cuarto-pierna.webp" width="600" height="600" alt="Cuarto de pollo a la brasa con papa, plátano, fideo y arroz" fetchpriority="high">
+      <div class="bt__foot"><span class="bt__price"><sup>Bs</sup><b data-price="cuarto-pierna">41</b></span>
+        <button class="bt__plus" data-add="cuarto-pierna" aria-label="Agregar cuarto de pollo pierna">+</button></div>
     </div>
-
-    <div class="stage" id="stage" aria-hidden="true">
-      <div class="stage__disc">
-        <svg class="stage__ring" viewBox="0 0 400 400"><defs><path id="ringPath" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs><text><textPath href="#ringPath" textLength="1100" lengthAdjust="spacing">POLLO A LA BRASA · PAPA FRITA · PLÁTANO · FIDEO · ARROZ · DEL ASADOR A TU MESA ·</textPath></text></svg>
-      </div>
-      <div class="stage__plate"><img src="/assets/hero/plato.webp" width="596" height="563" alt="" fetchpriority="high"></div>
-      <div class="steam"><i></i><i></i><i></i></div>
-      <div class="orbit">
-        <figure class="side" style="--a:-58deg"><span class="side__in"><img src="/assets/hero/papa.webp" width="420" height="266" alt=""><figcaption>papa frita</figcaption></span></figure>
-        <figure class="side" style="--a:32deg"><span class="side__in"><img src="/assets/hero/platano.webp" width="368" height="300" alt=""><figcaption>plátano</figcaption></span></figure>
-        <figure class="side" style="--a:122deg"><span class="side__in"><img src="/assets/hero/fideo.webp" width="420" height="314" alt=""><figcaption>fideo</figcaption></span></figure>
-        <figure class="side" style="--a:212deg"><span class="side__in"><img src="/assets/hero/arroz.webp" width="320" height="245" alt=""><figcaption>arroz</figcaption></span></figure>
-      </div>
-      <div class="sticker" id="sticker"></div>
+    <div class="bt bt--b" id="btOpen" aria-live="polite"></div>
+    <div class="bt bt--d" id="btPromo"></div>
+    <div class="bt bt--e">
+      <small class="bt__k">Hamburguesas</small>
+      <h2 class="bt__t">Brazuka</h2>
+      <img class="bt__img" src="/assets/menu/hamburguesa-brazuka.webp" width="600" height="600" alt="Hamburguesa Brazuka con papas" loading="lazy">
+      <div class="bt__foot"><span class="bt__price"><sup>Bs</sup><b data-price="hamburguesa-brazuka">49</b></span>
+        <button class="bt__plus" data-add="hamburguesa-brazuka" aria-label="Agregar hamburguesa Brazuka">+</button></div>
     </div>
+    <a class="bt bt--f" href="https://wa.me/59174965650" target="_blank" rel="noopener">
+      <span class="bt__qr"><img src="/assets/brand/qr-whatsapp.svg" width="160" height="160" alt="Código QR de WhatsApp"></span>
+      <span class="bt__fb"><small class="bt__k">Delivery y para llevar</small><b class="bt__t">Pedí al 749 65650</b><span>Escaneá o tocá: te contestamos por WhatsApp.</span></span>
+      <span class="bt__arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="bt bt--g" href="#sucursales" id="btBranches"></a>
   </div>
-
-  <ul class="hero__facts wrap" aria-label="Datos de Pollo Brasil" data-in="9">
-    <li>11:00–23:00 todos los días</li><li>Parque para los peques</li><li>Aire acondicionado</li><li>Delivery y recojo</li>
-  </ul>
 </section>
 
 <!-- BRAZIL BANDS -->
