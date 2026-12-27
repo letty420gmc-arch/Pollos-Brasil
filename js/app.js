@@ -75,7 +75,7 @@
       <div class="dline"><b>${esc(CAT[id].name)}</b><span class="amt">${money(CAT[id].price * q)}</span>
       <span class="qty"><button data-q="${esc(id)}" data-d="-1" aria-label="Quitar uno">−</button><span>${q}</span><button data-q="${esc(id)}" data-d="1" aria-label="Agregar uno">+</button></span></div>`).join("")
       : `<div class="dempty"><p style="font-size:3rem;margin:0">🍗</p><p>Tu pedido está vacío.<br>¡Agregá un cuarto a la brasa!</p><a class="btn btn--red btn--sm" href="#menu" data-close-drawer>Ver menú</a></div>`;
-    renderFunnelCart(); updatePhone();
+    renderFunnelCart(); updatePhone(); syncDishes();
   }
 
   /* ---------- drawer ---------- */
@@ -211,21 +211,46 @@
     }).join("");
   }
   let curTab = P.menu[0].id, showAll = false;
+  /* ---------- la carta: big cut-out dish cards ----------
+   * Each category has its own brand colour (data-theme). The first dish of a category is the feature card.
+   * The add button turns into a − n + stepper once the dish is in the order (syncDishes, from renderCartUI). */
+  const CAT_ICON = { pollos: "assets/menu/cuarto-pierna.webp", hamburguesas: "assets/menu/hamburguesa-simple.webp", porciones: "assets/menu/porcion-papa.webp", bebidas: "assets/menu/coca-2l.webp" };
+  const CAT_THEME = { pollos: "green", hamburguesas: "ember", porciones: "yellow", bebidas: "blue" };
+  const SIDES = [["papa", "papa"], ["platano", "plátano"], ["fideo", "fideo"], ["arroz", "arroz"]];
   function renderTabs() {
-    $("#tabs").innerHTML = P.menu.map((c) => `<button role="tab" aria-selected="${c.id === curTab}" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
+    $("#tabs").innerHTML = P.menu.map((c) => `<button role="tab" aria-selected="${c.id === curTab}" data-cat="${esc(c.id)}">
+      ${CAT_ICON[c.id] ? `<img src="/${CAT_ICON[c.id]}" alt="" width="44" height="44">` : ""}<span>${esc(c.name)}</span><small>${c.items.length}</small></button>`).join("");
+  }
+  function dishGo(id) {
+    const q = cart[id] || 0, it = CAT[id];
+    return q ? `<span class="dish__in">✓ En tu pedido</span><span class="dish__qty"><button type="button" data-q="${esc(id)}" data-d="-1" aria-label="Quitar uno">−</button><b>${q}</b><button type="button" data-q="${esc(id)}" data-d="1" aria-label="Agregar uno">+</button></span>`
+      : `<button class="dish__add" data-add="${esc(id)}" aria-label="Agregar ${esc(it.name)}"><span>Agregar</span><b>${money(it.price)}</b></button>`;
+  }
+  function syncDishes() { $$("[data-dish]").forEach((el) => { el.innerHTML = dishGo(el.dataset.dish); }); }
+  function dishCard(it, i, feat) {
+    const badge = it.star ? "★ El más pedido" : it.share ? "Para compartir" : it.hot ? "¡Nuevo!" : it.kids ? "Para los peques" : "";
+    const sides = curTab === "pollos" && /papa|fideo|arroz/.test(it.desc);
+    const pic = it.cut ? `<img class="dish__img" src="/${esc(it.cut)}" alt="${esc(it.name)}" loading="lazy">`
+      : it.img ? `<img class="dish__img dish__img--photo" src="/${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`
+      : `<span class="dish__ph" aria-hidden="true">${esc(it.name.split(" ")[0])}</span>`;
+    return `<article class="dish${feat ? " dish--feat" : ""}" style="--i:${i}">
+      <div class="dish__stage">${badge ? `<span class="dish__badge">${esc(badge)}</span>` : ""}${pic}<span class="dish__price"><small>Bs</small>${it.price}</span></div>
+      <div class="dish__b"><h3 class="dish__n">${esc(it.name)}</h3><p class="dish__d">${esc(it.desc)}</p>
+        ${sides ? `<div class="dish__incl"><small>Incluye</small>${SIDES.map(([f, n]) => `<span><img src="/assets/hero/${f}.webp" alt="" width="34" height="26">${n}</span>`).join("")}</div>` : ""}
+        <div class="dish__go" data-dish="${esc(it.id)}">${dishGo(it.id)}</div></div></article>`;
   }
   function renderMenu() {
     renderTabs();
-    const cat = P.menu.find((c) => c.id === curTab);
-    const phone = matchMedia("(max-width: 760px)").matches;
-    const items = phone && !showAll ? cat.items.slice(0, 6) : cat.items;
-    $("#mlist").innerHTML = items.map((it, i) => `<div class="mitem" style="--i:${i}">
-      ${it.img ? `<img class="mitem__img" src="/${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" width="88" height="88">` : `<div class="mitem__ph" aria-hidden="true">${esc(it.name.split(" ")[0])}</div>`}
-      <div><h3 class="mitem__n">${esc(it.name)}${it.hot ? '<span class="tag">Nuevo</span>' : ""}${it.veg ? '<span class="tag tag--veg">Sin carne</span>' : ""}${it.kids ? '<span class="tag tag--kids">Niños</span>' : ""}</h3><p class="mitem__d">${esc(it.desc)}</p></div><span class="mitem__lead" aria-hidden="true"></span>
-      <div class="mitem__r"><span class="mitem__p"><small>Bs</small>${it.price}</span><button class="plus" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}">+</button></div></div>`).join("");
-    const more = $("#mmore");
-    more.hidden = !(phone && !showAll && cat.items.length > 6);
-    more.textContent = `Ver los ${cat.items.length} ↓`;
+    const cat = P.menu.find((c) => c.id === curTab), ml = $("#mlist");
+    ml.dataset.theme = CAT_THEME[cat.id] || "green";
+    let html = cat.items.map((it, i) => dishCard(it, i, i === 0 && cat.id !== "bebidas" && cat.items.length > 3)).join("");
+    if (cat.id === "pollos" || cat.id === "hamburguesas") {
+      const drinks = (P.menu.find((c) => c.id === "bebidas") || { items: [] }).items.filter((d) => d.cut);
+      html += `<aside class="upsell"><p class="upsell__t"><span class="hand">¿Y para tomar?</span>Agregá una soda de 2 L para la mesa</p>
+        <div class="upsell__row">${drinks.map((d) => `<button class="upsell__it" data-add="${esc(d.id)}" aria-label="Agregar ${esc(d.name)}"><img src="/${esc(d.cut)}" alt="" width="40" height="132" loading="lazy"><span><b>${esc(d.name)}</b>${money(d.price)}</span><i aria-hidden="true">+</i></button>`).join("")}</div></aside>`;
+    }
+    ml.innerHTML = html;
+    $("#mmore").hidden = true;
   }
   function selectTab(id) { if (!P.menu.some((c) => c.id === id)) return; curTab = id; showAll = false; renderMenu(); }
   function renderCombos() {

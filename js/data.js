@@ -34,29 +34,30 @@
     base: "papa frita, plátano, fideo y arroz",
 
     menu: [
+      // cut: photo with its background removed (rembg, isnet-general-use) for the menu cards
       { id: "pollos", name: "Pollo a la brasa", items: [
-        { id: "cuarto-pecho", name: "Cuarto brasa · pecho", price: 43, desc: "Cuarto de pollo a la brasa (pecho) con papa, plátano, fideo y arroz.", img: "assets/img/cuarto-pecho.webp", star: true }, // [PYA-SD] Bs43
-        { id: "cuarto-pierna", name: "Cuarto brasa · pierna", price: 41, desc: "Cuarto de pollo a la brasa (pierna) con papa, plátano, fideo y arroz.", img: "assets/img/cuarto-pierna.webp", star: true }, // [PYA-SD] Bs41
-        { id: "medio-pollo", name: "Medio pollo a la brasa", price: 85, desc: "Con un plato de arroz, un plato de fideo y un plato de papa + plátano.", img: "assets/img/medio-pollo.webp" }, // [PYA-SD] Bs85
-        { id: "pollo-entero", name: "Pollo entero a la brasa", price: 169, desc: "Con 2 platos de arroz, 2 de fideo y 2 de papa + plátano.", img: "assets/img/pollo-entero.webp", share: true }, // [PYA-SD] Bs169
+        { id: "cuarto-pecho", name: "Cuarto brasa · pecho", price: 43, desc: "Cuarto de pollo a la brasa (pecho) con papa, plátano, fideo y arroz.", img: "assets/img/cuarto-pecho.webp", cut: "assets/menu/cuarto-pecho.webp", star: true }, // [PYA-SD] Bs43
+        { id: "cuarto-pierna", name: "Cuarto brasa · pierna", price: 41, desc: "Cuarto de pollo a la brasa (pierna) con papa, plátano, fideo y arroz.", img: "assets/img/cuarto-pierna.webp", cut: "assets/menu/cuarto-pierna.webp", star: true }, // [PYA-SD] Bs41
+        { id: "medio-pollo", name: "Medio pollo a la brasa", price: 85, desc: "Con un plato de arroz, un plato de fideo y un plato de papa + plátano.", img: "assets/img/medio-pollo.webp", cut: "assets/menu/medio-pollo.webp" }, // [PYA-SD] Bs85
+        { id: "pollo-entero", name: "Pollo entero a la brasa", price: 169, desc: "Con 2 platos de arroz, 2 de fideo y 2 de papa + plátano.", img: "assets/img/pollo-entero.webp", cut: "assets/menu/pollo-entero.webp", share: true }, // [PYA-SD] Bs169
       ]},
       { id: "hamburguesas", name: "Hamburguesas", items: [
-        { id: "hamburguesa-simple", name: "Hamburguesa simple", price: 28, desc: "Carne, queso, lechuga, tomate, salsa especial y papas.", img: "assets/img/burger-simple.webp" }, // [PYA-SD] Bs28
-        { id: "hamburguesa-rio", name: "Hamburguesa Río", price: 42, desc: "Carne, queso, lechuga, tomate, cebolla, pepinillos, salsas y papas.", img: "assets/img/burger-rio.webp" }, // [PYA-SD] Bs42
-        { id: "hamburguesa-brazuka", name: "Hamburguesa Brazuka", price: 49, desc: "Doble carne, doble queso, lechuga, tomate, cebolla, pepinillos, tocino, salsa especial y papas.", img: "assets/img/burger-brazuka.webp", hot: true }, // [PYA-SD] Bs49
+        { id: "hamburguesa-simple", name: "Hamburguesa simple", price: 28, desc: "Carne, queso, lechuga, tomate, salsa especial y papas.", img: "assets/img/burger-simple.webp", cut: "assets/menu/hamburguesa-simple.webp" }, // [PYA-SD] Bs28
+        { id: "hamburguesa-rio", name: "Hamburguesa Río", price: 42, desc: "Carne, queso, lechuga, tomate, cebolla, pepinillos, salsas y papas.", img: "assets/img/burger-rio.webp", cut: "assets/menu/hamburguesa-rio.webp" }, // [PYA-SD] Bs42
+        { id: "hamburguesa-brazuka", name: "Hamburguesa Brazuka", price: 49, desc: "Doble carne, doble queso, lechuga, tomate, cebolla, pepinillos, tocino, salsa especial y papas.", img: "assets/img/burger-brazuka.webp", cut: "assets/menu/hamburguesa-brazuka.webp", hot: true }, // [PYA-SD] Bs49
         { id: "cajita-feliz", name: "Cajita Feliz", price: 49, desc: "Hamburguesa, papas, soda peque y 1 juguete, todo en una caja para niños.", img: "assets/img/combo-cajita.webp", kids: true }, // [PYA-SD] Bs49 · photo [TT-7709316615086591253]
       ]},
       { id: "porciones", name: "Porciones", items: [
-        { id: "porcion-papa", name: "Porción de papa", price: 15, desc: "Papas fritas.", img: "assets/img/porcion-papa.webp", veg: true }, // [PYA-SD]
-        { id: "porcion-fideo", name: "Porción de fideo", price: 15, desc: "Fideo.", img: "assets/img/porcion-fideo.webp" }, // [PYA-SD]
-        { id: "porcion-arroz", name: "Porción de arroz", price: 15, desc: "Arroz.", img: "assets/img/porcion-arroz.webp", veg: true }, // [PYA-SD]
-        { id: "porcion-platano", name: "Porción de plátano", price: 15, desc: "Plátano.", img: "assets/img/porcion-platano.webp", veg: true }, // [PYA-MUT]
-        { id: "porcion-aji", name: "Porción de ají", price: 5, desc: "Ají extra.", img: "assets/img/porcion-aji.webp", veg: true }, // [PYA-SD] Bs5
+        { id: "porcion-papa", name: "Porción de papa", price: 15, desc: "Papas fritas.", img: "assets/img/porcion-papa.webp", cut: "assets/menu/porcion-papa.webp", veg: true }, // [PYA-SD]
+        { id: "porcion-fideo", name: "Porción de fideo", price: 15, desc: "Fideo.", img: "assets/img/porcion-fideo.webp", cut: "assets/menu/porcion-fideo.webp" }, // [PYA-SD]
+        { id: "porcion-arroz", name: "Porción de arroz", price: 15, desc: "Arroz.", img: "assets/img/porcion-arroz.webp", cut: "assets/menu/porcion-arroz.webp", veg: true }, // [PYA-SD]
+        { id: "porcion-platano", name: "Porción de plátano", price: 15, desc: "Plátano.", img: "assets/img/porcion-platano.webp", cut: "assets/menu/porcion-platano.webp", veg: true }, // [PYA-MUT]
+        { id: "porcion-aji", name: "Porción de ají", price: 5, desc: "Ají extra.", img: "assets/img/porcion-aji.webp", cut: "assets/menu/porcion-aji.webp", veg: true }, // [PYA-SD] Bs5
       ]},
       { id: "bebidas", name: "Bebidas", items: [
-        { id: "coca-2l", name: "Coca-Cola 2 L", price: 22, desc: "Soda de 2 litros.", img: "assets/img/coca-2l.webp", drink: true }, // [PYA-SD]
-        { id: "fanta-2l", name: "Fanta 2 L", price: 22, desc: "Soda de 2 litros.", img: "assets/img/fanta-2l.webp", drink: true }, // [PYA-SD]
-        { id: "simba-2l", name: "Simba 2 L", price: 18, desc: "Soda de 2 litros.", img: "assets/img/simba-2l.webp", drink: true }, // [PYA-SD]
+        { id: "coca-2l", name: "Coca-Cola 2 L", price: 22, desc: "Soda de 2 litros.", img: "assets/img/coca-2l.webp", cut: "assets/menu/coca-2l.webp", drink: true }, // [PYA-SD]
+        { id: "fanta-2l", name: "Fanta 2 L", price: 22, desc: "Soda de 2 litros.", img: "assets/img/fanta-2l.webp", cut: "assets/menu/fanta-2l.webp", drink: true }, // [PYA-SD]
+        { id: "simba-2l", name: "Simba 2 L", price: 18, desc: "Soda de 2 litros.", img: "assets/img/simba-2l.webp", cut: "assets/menu/simba-2l.webp", drink: true }, // [PYA-SD]
         { id: "chicha-2l", name: "Chicha 2 L", price: 18, desc: "Deliciosa chicha de 2 litros.", drink: true }, // [PYA-SD] (no photo)
       ]},
     ],
