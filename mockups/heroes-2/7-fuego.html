@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 7 · Fuego · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: the fire is the brand. The asador only shows through the letters of BRASA, embers rise
+   off the page and follow the cursor. Black, gold and one line of copy. */
+body { background: #0b0604; color: #fff; }
+.mk-nav__go { background: var(--yellow); color: var(--ink); }
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; isolation: isolate; }
+.vid { position: absolute; inset: 0; z-index: 0; }
+.vid video { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.35) contrast(1.15) brightness(1.15); transform: scale(1.15); animation: push 22s ease-in-out infinite alternate; }
+@keyframes push { to { transform: scale(1.32) translateX(-3%); } }
+.mask { position: absolute; inset: 0; z-index: 1; background: #0b0604; mix-blend-mode: multiply; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(16px, 2.6vw, 40px); }
+.mask b { display: block; font: 400 31vw/.78 var(--display); color: #fff; letter-spacing: -.02em; white-space: nowrap; transform: translateY(4%); }
+.mask b span { display: inline-block; opacity: 0; transform: translateY(18%); animation: rise .9s var(--ease) forwards; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.glow { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(420px circle at var(--mx, 70%) var(--my, 60%), rgba(255,120,30,.32), transparent 70%), radial-gradient(90% 50% at 50% 110%, rgba(255,90,20,.45), transparent 70%); }
+canvas { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.top { position: absolute; z-index: 4; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); top: 104px; display: flex; justify-content: space-between; font: 700 .78rem var(--body); letter-spacing: .24em; text-transform: uppercase; color: rgba(255,230,190,.75); }
+.top i { font-style: normal; color: var(--yellow); }
+.bot { position: absolute; z-index: 4; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: 40px; display: flex; align-items: flex-end; gap: 28px; }
+.bot p { margin: 0; max-width: 420px; font-size: 1.05rem; line-height: 1.5; color: rgba(255,240,220,.8); }
+.bot p strong { color: #fff; }
+.cta { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.btn { padding: 17px 28px; border-radius: 999px; font-weight: 700; background: linear-gradient(180deg, #ffd23d, #ff9a1f); color: var(--ink); box-shadow: 0 0 0 1px rgba(255,210,61,.4), 0 18px 40px -12px rgba(255,140,20,.8); transition: transform .25s var(--spring); }
+.btn:hover { transform: translateY(-3px); }
+.btn2 { padding: 16px 24px; border-radius: 999px; font-weight: 700; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.hand { position: absolute; z-index: 4; right: 6%; top: 24%; font: 400 clamp(1.4rem, 2.2vw, 2rem) var(--hand); color: var(--yellow); transform: rotate(-6deg); }
+.temp { position: absolute; z-index: 4; left: clamp(20px, 4vw, 56px); top: 26%; display: flex; gap: 10px; align-items: center; font: 700 .82rem var(--body); color: rgba(255,240,220,.85); }
+.temp i { width: 10px; height: 10px; border-radius: 50%; background: #ff4d1a; box-shadow: 0 0 0 0 rgba(255,77,26,.7); animation: ping 1.6s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 12px rgba(255,77,26,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,26,0); } }
+@media (max-width: 760px) {
+  .mask b { font-size: 47vw; line-height: .8; }
+  .mask b .l2 { display: block; }
+  .top { top: 82px; font-size: .64rem; letter-spacing: .16em; } .top span:nth-child(2) { display: none; }
+  .bot { flex-direction: column; align-items: stretch; gap: 16px; bottom: 24px; } .cta { margin: 0; } .btn { flex: 1; text-align: center; }
+  .hand { top: auto; bottom: 230px; right: 20px; } .temp { top: 118px; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="hero" id="hero">
+  <div class="vid"><video src="/assets/hero/asador.mp4" poster="/assets/hero/asador.webp" autoplay muted loop playsinline></video></div>
+  <div class="mask" aria-hidden="true"><b id="word"></b></div>
+  <div class="glow"></div>
+  <canvas id="c"></canvas>
+  <div class="top"><span>Pollo a la</span><span>Santa Cruz de la Sierra</span><span>Desde las <i>11:00</i></span></div>
+  <div class="temp"><i></i>El asador está prendido</div>
+  <p class="hand">a fuego lento, al estilo Brasil</p>
+  <h1 style="position:absolute;left:-9999px">Pollo a la brasa · Pollo Brasil</h1>
+  <div class="bot">
+    <p><strong>El cuarto completo, Bs 41.</strong> Dorado lento en el asador, con papa, plátano, fideo y arroz. Te lo llevamos o pasás a buscarlo.</p>
+    <div class="cta"><a class="btn" href="https://wa.me/59174965650">Pedir por WhatsApp →</a><a class="btn2" href="#">Ver la carta</a></div>
+  </div>
+</section>
+<div class="mk-tag">Hero 7 · Fuego <a href="./">ver los 5</a></div>
+<script>
+const w = document.getElementById("word");
+w.innerHTML = [..."BRA"].map((c, i) => `<span style="animation-delay:${i * .09}s">${c}</span>`).join("") + `<span class="l2">` + [..."SA"].map((c, i) => `<span style="animation-delay:${(i + 3) * .09}s">${c}</span>`).join("") + `</span>`;
+w.querySelector(".l2").style.animation = "none"; w.querySelector(".l2").style.opacity = 1; w.querySelector(".l2").style.transform = "none";
+const hero = document.getElementById("hero");
+hero.addEventListener("pointermove", (e) => { hero.style.setProperty("--mx", e.clientX + "px"); hero.style.setProperty("--my", e.clientY + "px"); mx = e.clientX; my = e.clientY; });
+const c = document.getElementById("c"), x = c.getContext("2d"); let W, H, mx = -1, my = -1;
+const fit = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = hero.offsetHeight * devicePixelRatio; }; fit(); addEventListener("resize", fit);
+const P = [];
+const spawn = (px, py) => P.push({ x: px ?? Math.random() * W, y: py ?? H + 10, vx: (Math.random() - .5) * .6, vy: -(0.6 + Math.random() * 1.8) * devicePixelRatio, r: (0.6 + Math.random() * 2.2) * devicePixelRatio, life: 1, h: 20 + Math.random() * 25 });
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+for (let i = 0; i < 70; i++) { spawn(); P[i].y = Math.random() * H; }
+(function tick() {
+  x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+  if (!still && P.length < 160) { spawn(); if (mx > 0 && Math.random() < .5) spawn(mx * devicePixelRatio, my * devicePixelRatio); }
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i]; p.x += p.vx + Math.sin(p.y / 60) * .4; p.y += p.vy; p.life -= .004 + (p.y < H * .3 ? .01 : 0);
+    if (p.life <= 0 || p.y < -20) { P.splice(i, 1); continue; }
+    const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+    g.addColorStop(0, `hsla(${p.h},100%,70%,${p.life})`); g.addColorStop(1, `hsla(${p.h},100%,50%,0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r * 4, 0, 7); x.fill();
+  }
+  if (!still) requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 9 · Bento · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: the whole restaurant on one screen, like an app. Each tile answers one question someone has
+   before ordering: is it good, is it open, how much, what's on today, how do I order, where is it. All live. */
+body { background: #f4ecd9; }
+.mk-nav { position: relative; color: var(--ink); } .mk-nav__go { background: var(--green); color: #fff; }
+.grid { display: grid; gap: 12px; padding: 0 clamp(12px, 2vw, 24px) clamp(12px, 2vw, 24px); height: calc(100svh - 86px); min-height: 600px;
+  grid-template-columns: 1.25fr 1.25fr 1fr 1fr; grid-template-rows: 1fr 1fr .82fr;
+  grid-template-areas: "a a c b" "a a c d" "e f f g"; }
+.t { position: relative; overflow: hidden; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; opacity: 0; transform: translateY(16px) scale(.98);
+  animation: pop .7s var(--spring) forwards; transition: transform .35s var(--spring); }
+.t:hover { transform: translateY(-4px); }
+@keyframes pop { to { opacity: 1; transform: none; } }
+.t small { font: 700 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+.a { grid-area: a; color: #fff; justify-content: flex-end; padding: clamp(22px, 3vw, 40px); }
+.a video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(17,10,6,.85)); }
+.a h1 { margin: 8px 0 18px; font: 400 clamp(2.6rem, 4.6vw, 4.6rem)/.92 var(--display); max-width: 11ch; }
+.a h1 em { font-style: normal; color: var(--yellow); }
+.a .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { padding: 15px 22px; border-radius: 999px; font-weight: 700; background: var(--yellow); color: var(--ink); }
+.btn2 { padding: 15px 22px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.live { position: absolute; top: 22px; left: 22px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.45); backdrop-filter: blur(8px); font: 700 .72rem var(--body); letter-spacing: .12em; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b1f; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.c { grid-area: c; background: var(--yellow); }
+.c img { position: absolute; left: 50%; top: 52%; width: 118%; max-width: none; transform: translate(-50%, -50%) rotate(-8deg); filter: drop-shadow(0 24px 20px rgba(120,60,0,.35)); transition: transform .5s var(--spring); }
+.c:hover img { transform: translate(-50%, -54%) rotate(-2deg) scale(1.04); }
+.c h2 { margin: 6px 0 0; font: 400 1.7rem/1 var(--display); }
+.c .foot { margin-top: auto; position: relative; display: flex; align-items: end; justify-content: space-between; }
+.c .price { font: 400 3.4rem/1 var(--display); } .c .price sup { font-size: .4em; vertical-align: 1.1em; margin-right: 2px; }
+.plus { width: 54px; height: 54px; border-radius: 50%; background: var(--ink); color: var(--yellow); font-size: 1.6rem; display: grid; place-items: center; }
+.b { grid-area: b; background: #fff; }
+.b .st { display: flex; align-items: center; gap: 10px; margin-top: 12px; font: 400 1.9rem/1 var(--display); color: var(--green); }
+.b .st i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 18%, transparent); }
+.b.closed .st { color: var(--pollo); }
+.b .clock { margin-top: auto; font: 400 3rem/1 var(--display); letter-spacing: .02em; }
+.b p { margin: 6px 0 0; font-size: .88rem; color: rgba(29,19,12,.65); }
+.d { grid-area: d; background: var(--blue); color: #fff; }
+.d h3 { margin: 8px 0 0; font: 400 1.6rem/1 var(--display); }
+.d p { margin: 6px 0 0; font-size: .88rem; opacity: .8; }
+.d .big { margin-top: auto; display: flex; align-items: baseline; gap: 8px; font: 400 2.6rem/1 var(--display); color: var(--yellow); }
+.d .big s { font: 700 1rem var(--body); color: rgba(255,255,255,.55); }
+.d img { position: absolute; right: -14px; top: 30%; width: 40%; filter: drop-shadow(0 12px 14px rgba(0,0,0,.4)); }
+.e { grid-area: e; background: var(--ember); color: #fff; }
+.e img { position: absolute; right: -6%; bottom: -14%; width: 66%; filter: drop-shadow(0 16px 16px rgba(80,20,0,.4)); transition: transform .5s var(--spring); }
+.e:hover img { transform: rotate(-8deg) scale(1.06); }
+.e h3 { margin: 6px 0 0; font: 400 1.6rem/1 var(--display); } .e b { margin-top: auto; font: 400 2rem var(--display); }
+.f { grid-area: f; background: var(--green); color: #fff; flex-direction: row; align-items: center; gap: 22px; }
+.f .qr { flex: none; height: 100%; aspect-ratio: 1; padding: 10px; background: #fff; border-radius: 18px; }
+.f .qr img { width: 100%; height: 100%; }
+.f h3 { margin: 6px 0 4px; font: 400 clamp(1.5rem, 2.4vw, 2.2rem)/1 var(--display); }
+.f p { margin: 0; font-size: .9rem; opacity: .85; } .f .arrow { margin-left: auto; font: 400 3rem var(--display); transition: transform .3s var(--spring); } .f:hover .arrow { transform: translateX(8px); }
+.g { grid-area: g; background: var(--ink); color: #fff; }
+.g ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-weight: 700; font-size: .95rem; }
+.g li::before { content: "📍 "; } .g .n { margin-top: auto; font: 400 2.6rem/1 var(--display); color: var(--yellow); } .g .n span { font: 700 .85rem var(--body); color: #fff; }
+.a { animation-delay: .05s } .c { animation-delay: .12s } .b { animation-delay: .19s } .d { animation-delay: .26s } .e { animation-delay: .33s } .f { animation-delay: .4s } .g { animation-delay: .47s }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; height: auto; grid-auto-rows: 220px;
+  grid-template-areas: "a a" "a a" "c b" "c d" "f f" "e g"; } .g ul { display: none; } }
+@media (max-width: 560px) { .grid { grid-auto-rows: 180px; gap: 10px; } .a h1 { font-size: 2.5rem; } .t { padding: 16px; border-radius: 22px; }
+  .f .qr { display: none; } .c .price { font-size: 2.4rem; } .c h2, .d h3, .e h3 { font-size: 1.25rem; } .b .clock { font-size: 2.1rem; } .b .st { font-size: 1.35rem; } .d .big { font-size: 1.9rem; } .d img { display: none; } }
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<main class="grid">
+  <section class="t a"><video src="/assets/hero/asador.mp4" poster="/assets/hero/asador.webp" autoplay muted loop playsinline></video>
+    <span class="live"><i></i>EN EL ASADOR</span>
+    <small>Pollo a la brasa · Santa Cruz</small><h1>Dorado lento, <em>al estilo Brasil.</em></h1>
+    <div class="row"><a class="btn" href="https://wa.me/59174965650">Pedir por WhatsApp →</a><a class="btn2" href="#">Ver la carta</a></div></section>
+  <a class="t c" href="#"><small>El más pedido</small><h2>Cuarto completo</h2><img src="/assets/menu/cuarto-pierna.webp" alt="">
+    <div class="foot"><span class="price"><sup>Bs</sup>41</span><span class="plus">+</span></div></a>
+  <section class="t b" id="b"><small>Ahora en Santa Cruz</small><div class="st"><i></i><span id="st">Abierto</span></div>
+    <div class="clock" id="clk">--:--</div><p id="sub">Hasta las 23:00 en las 4 sucursales</p></section>
+  <a class="t d" href="#" id="d"><small id="dk">Promo de hoy</small><h3 id="dn"></h3><p id="dp"></p><div class="big" id="db"></div><img id="di" alt=""></a>
+  <a class="t e" href="#"><small>Hamburguesas</small><h3>Brazuka</h3><b>Bs 49</b><img src="/assets/menu/hamburguesa-brazuka.webp" alt=""></a>
+  <a class="t f" href="https://wa.me/59174965650"><span class="qr"><img src="/assets/brand/qr-whatsapp.svg" alt=""></span>
+    <span><small>Delivery y para llevar</small><h3>Pedí al 749 65650</h3><p>Escaneá o tocá: te contestamos por WhatsApp.</p></span><span class="arrow">→</span></a>
+  <a class="t g" href="#"><small>Sucursales</small><ul><li>Santos Dumont</li><li>El Palmar</li><li>4to Anillo · Radial 13</li><li>Mutualista</li></ul><div class="n">4 <span>cerca tuyo</span></div></a>
+</main>
+<div class="mk-tag">Hero 9 · Bento <a href="./">ver los 5</a></div>
+<script>
+const PROMOS = { 2: ["Martes", "Combo Brasil", "2 cuartos de pollo con guarnición.", 49, 82, "cuarto-pierna"], 4: ["Jueves", "4 cuartos + soda 2 L", "Para la familia entera.", 99, 186, "cuarto-pierna"], 5: ["Viernes", "Tu cuarto de pollo", "El cuarto completo a precio de viernes.", 20, 41, "cuarto-pierna"] };
+const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function tick() {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "America/La_Paz", hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false }).formatToParts(new Date());
+  const g = (t) => f.find((p) => p.type === t).value, h = +g("hour"), m = g("minute");
+  document.getElementById("clk").textContent = `${String(h).padStart(2, "0")}:${m}`;
+  const open = h >= 11 && h < 23, b = document.getElementById("b");
+  b.classList.toggle("closed", !open);
+  document.getElementById("st").textContent = open ? "Abierto ahora" : "Cerrado";
+  document.getElementById("sub").textContent = open ? "Hasta las 23:00 en las 4 sucursales" : "Abrimos a las 11:00 · ya podés dejar tu pedido";
+  const q = new URLSearchParams(location.search).get("dia");
+  const day = q != null ? +q : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday"));
+  let pd = day, wait = 0; while (!PROMOS[pd]) { pd = (pd + 1) % 7; wait++; }
+  const [n, t, d, p, was, img] = PROMOS[pd];
+  document.getElementById("dk").textContent = wait ? `Se viene el ${n.toLowerCase()} · en ${wait} día${wait > 1 ? "s" : ""}` : `Hoy es ${DAYS[day]}`;
+  document.getElementById("dn").textContent = t; document.getElementById("dp").textContent = d;
+  document.getElementById("db").innerHTML = `Bs ${p} <s>Bs ${was}</s>`; document.getElementById("di").src = `/assets/menu/${img}.webp`;
+}
+tick(); setInterval(tick, 15000);
+</script>
+</body></html>

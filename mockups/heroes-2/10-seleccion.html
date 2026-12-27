@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 10 · La selección · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: Brazil means football. The menu lines up as a 4-3-3 on a floodlit pitch, the cuarto wears the 10,
+   the scoreboard says who's winning (Pollo Brasil 1, Hambre 0) and tapping a player picks him for your order. */
+body { background: #05230b; color: #fff; }
+.mk-nav__go { background: var(--yellow); color: var(--ink); }
+.hero { position: relative; height: 100svh; min-height: 700px; overflow: hidden;
+  background: radial-gradient(50% 40% at 15% 0%, rgba(255,255,220,.18), transparent 70%), radial-gradient(50% 40% at 85% 0%, rgba(255,255,220,.18), transparent 70%), radial-gradient(90% 70% at 60% 80%, #0b5a1c, #05230b 70%); }
+.left { position: absolute; z-index: 5; left: clamp(20px, 4vw, 56px); top: 112px; width: min(440px, 38vw); }
+.board { display: inline-grid; grid-template-columns: auto auto auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #050505; box-shadow: inset 0 0 0 2px #222, 0 20px 40px -20px #000; font: 700 .9rem "Space Mono", monospace; letter-spacing: .06em; }
+.board .sc { font-size: 1.9rem; color: var(--yellow); text-shadow: 0 0 12px rgba(255,195,0,.7); }
+.board .tm { display: flex; align-items: center; gap: 8px; } .board img { width: 26px; border-radius: 50%; }
+.board .min { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: .7rem; color: #ff6b4a; } .board .min i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b1f; animation: bl 1s infinite; }
+@keyframes bl { 50% { opacity: .2; } }
+h1 { margin: 26px 0 0; font: 400 clamp(2.8rem, 5vw, 4.8rem)/.92 var(--display); }
+h1 em { font-style: normal; color: var(--yellow); }
+.left p { margin: 16px 0 0; font-size: 1.02rem; line-height: 1.5; color: rgba(255,255,255,.78); }
+.hint { display: block; margin-top: 14px; font: 400 1.5rem var(--hand); color: var(--yellow); transform: rotate(-3deg); }
+.wrap { position: absolute; z-index: 2; right: -2%; top: 4%; width: 66%; height: 96%; perspective: 1300px; perspective-origin: 50% 0%; }
+.pitch { position: absolute; left: 6%; right: 6%; top: 18%; bottom: -14%; transform-style: preserve-3d; transform: rotateX(54deg); transform-origin: 50% 100%;
+  background: repeating-linear-gradient(180deg, #1c8f2e 0 9%, #178327 9% 18%); border-radius: 6px; box-shadow: 0 0 0 6px rgba(255,255,255,.08), 0 60px 120px rgba(0,0,0,.6); }
+.lines { position: absolute; inset: 3%; border: 3px solid rgba(255,255,255,.75); }
+.lines::before { content: ""; position: absolute; left: 26%; right: 26%; top: -3px; height: 18%; border: 3px solid rgba(255,255,255,.75); border-top: 0; }
+.lines::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 34%; aspect-ratio: 1; transform: translate(-50%, 50%); border: 3px solid rgba(255,255,255,.75); border-radius: 50%; }
+.pl { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; transform-style: preserve-3d; }
+.pl::before { content: ""; position: absolute; width: 90px; height: 90px; left: -45px; top: -45px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.st { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; transform: translateX(-50%) rotateX(-54deg); display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform .35s var(--spring); }
+.st:hover, .pl.on .st { transform: translateX(-50%) rotateX(-54deg) translateY(-18px) scale(1.1); }
+.st img { width: calc(var(--w, 120px) * 1.3); max-width: none; max-height: 150px; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
+.st em { position: absolute; top: -6px; right: -6px; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--green-d); font: 400 1.1rem/34px var(--display); text-align: center; font-style: normal; box-shadow: 0 4px 0 #b98a00; }
+.st b { margin-top: 2px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.62); font: 700 .74rem var(--body); white-space: nowrap; }
+.pl.cap .st em::after { content: "C"; position: absolute; left: -34px; top: 6px; width: 24px; height: 18px; border-radius: 4px; background: var(--blue); color: #fff; font: 700 .7rem/18px var(--body); }
+.pl.on .st b { background: var(--yellow); color: var(--ink); }
+.pick { position: absolute; z-index: 6; left: clamp(20px, 4vw, 56px); bottom: 40px; width: min(440px, 38vw); display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 18px; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 30px 50px -20px #000; }
+.pick img { width: 72px; } .pick small { font: 700 .66rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.pick h2 { margin: 2px 0 0; font: 400 1.35rem/1 var(--display); } .pick span { font: 400 1.25rem var(--display); color: var(--ember); }
+.pick button { margin-left: auto; padding: 14px 18px; border-radius: 999px; background: var(--green); color: #fff; font-weight: 700; box-shadow: 0 4px 0 var(--green-d); white-space: nowrap; }
+.pick button.ok { background: var(--ink); box-shadow: 0 4px 0 #000; }
+.cnt { position: absolute; z-index: 6; right: clamp(20px, 4vw, 56px); bottom: 40px; padding: 12px 18px; border-radius: 999px; background: rgba(0,0,0,.55); backdrop-filter: blur(8px); font-weight: 700; }
+.cnt b { color: var(--yellow); }
+@media (max-width: 900px) {
+  .left { top: 80px; width: auto; right: 18px; left: 18px; } h1 { font-size: 2.3rem; margin-top: 14px; } .left p { display: none; } .hint { font-size: 1.15rem; margin-top: 6px; }
+  .board { gap: 10px; padding: 8px 12px; font-size: .7rem; } .board .sc { font-size: 1.3rem; }
+  .wrap { left: -18%; right: -18%; width: auto; top: 33%; height: 52%; perspective: 900px; } .pitch { top: 4%; bottom: -10%; left: 14%; right: 14%; }
+  .st img { width: calc(var(--w, 120px) * .7); max-height: 70px; } .st b { display: none; } .st em { width: 22px; height: 22px; font-size: .8rem; line-height: 22px; top: -4px; right: -4px; } .pl.cap .st em::after { display: none; }
+  .pl::before { width: 46px; height: 46px; left: -23px; top: -23px; }
+  .pick { left: 14px; right: 14px; width: auto; bottom: 16px; padding: 10px 10px 10px 12px; gap: 10px; } .pick img { width: 54px; } .pick h2 { font-size: 1.05rem; }
+  .cnt { right: 14px; bottom: auto; top: 30%; padding: 8px 12px; font-size: .8rem; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="hero">
+  <div class="left">
+    <div class="board"><span class="tm"><img src="/assets/img/logo.webp" alt="">POLLO BRASIL</span><span class="sc">1 : 0</span><span class="tm">HAMBRE</span>
+      <span class="min"><i></i>EN VIVO · <span id="mn">73'</span> · SANTA CRUZ</span></div>
+    <h1>La selección <em>de la casa.</em></h1>
+    <p>Once titulares, todos dorados en el asador o recién salidos de la plancha. El cuarto lleva la 10.</p>
+    <span class="hint">tocá un jugador para convocarlo ↘</span>
+  </div>
+  <div class="wrap"><div class="pitch" id="pitch"><div class="lines"></div></div></div>
+  <div class="pick"><img id="ki" alt=""><div><small id="kp">Capitán · 10</small><h2 id="kn"></h2><span id="kc"></span></div><button id="go">Convocar</button></div>
+  <div class="cnt" id="cnt">Tu equipo: <b>0</b> convocados</div>
+</section>
+<div class="mk-tag">Hero 10 · La selección <a href="./">ver los 5</a></div>
+<script>
+// [id, name, price, number, position, x, y, width]
+const XI = [
+  ["hamburguesa-brazuka", "Brazuka", 49, 7, "Delantero", 20, 14, 130], ["pollo-entero", "Pollo entero", 169, 9, "Centrodelantero", 50, 8, 150], ["medio-pollo", "Medio pollo", 85, 11, "Delantero", 80, 14, 140],
+  ["hamburguesa-rio", "Río", 42, 8, "Volante", 24, 40, 118], ["cuarto-pierna", "Cuarto pierna", 41, 10, "Capitán", 50, 36, 160], ["cuarto-pecho", "Cuarto pecho", 43, 5, "Volante", 76, 40, 130],
+  ["porcion-papa", "Papa", 15, 2, "Defensa", 14, 66, 92], ["porcion-arroz", "Arroz", 15, 4, "Defensa", 38, 70, 92], ["porcion-fideo", "Fideo", 15, 3, "Defensa", 62, 70, 92], ["porcion-platano", "Plátano", 15, 6, "Defensa", 86, 66, 92],
+  ["coca-2l", "Coca-Cola 2 L", 22, 1, "Arquero", 50, 90, 40],
+];
+const pitch = document.getElementById("pitch"), $ = (i) => document.getElementById(i), team = new Set();
+XI.forEach(([id, n, , num, , x, y, w], i) => {
+  const el = document.createElement("div"); el.className = "pl" + (num === 10 ? " cap" : ""); el.style.cssText = `--x:${x};--y:${y};--w:${w}px`;
+  el.innerHTML = `<div class="st" role="button" tabindex="0" aria-label="${n}"><img src="/assets/menu/${id}.webp" alt=""><em>${num}</em><b>${n}</b></div>`;
+  el.querySelector(".st").onclick = () => sel(i); pitch.appendChild(el);
+});
+let cur = 4;
+function sel(i) {
+  cur = i; const [id, n, p, num, pos] = XI[i];
+  [...pitch.querySelectorAll(".pl")].forEach((e, j) => e.classList.toggle("on", j === i));
+  $("ki").src = `/assets/menu/${id}.webp`; $("kp").textContent = `${pos} · ${num}`; $("kn").textContent = n; $("kc").textContent = `Bs ${p}`;
+  const ok = team.has(i); $("go").textContent = ok ? "✓ Convocado" : "Convocar"; $("go").classList.toggle("ok", ok);
+}
+$("go").onclick = () => { team.has(cur) ? team.delete(cur) : team.add(cur); sel(cur);
+  const tot = [...team].reduce((s, i) => s + XI[i][2], 0);
+  $("cnt").innerHTML = `Tu equipo: <b>${team.size}</b> convocado${team.size === 1 ? "" : "s"}${tot ? ` · <b>Bs ${tot}</b>` : ""}`; };
+sel(4);
+const m = () => { const d = new Date(); $("mn").textContent = `${(d.getMinutes() + 30) % 90 + 1}'`; }; m(); setInterval(m, 30000);
+</script>
+</body></html>

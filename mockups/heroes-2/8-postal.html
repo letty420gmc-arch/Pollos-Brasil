@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 8 · Postal de Copacabana · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&family=Shrikhand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: a 70s postcard from Brazil, dropped on the Copacabana sidewalk. The wave pavement is the
+   background, the plate is the sun, the price is the stamp and the four branches are the address. */
+body { background: var(--green-d); }
+.mk-nav { color: #fff; } .mk-nav__go { background: var(--yellow); color: var(--ink); }
+.hero { position: relative; height: 100svh; min-height: 680px; overflow: hidden; display: grid; place-items: center; padding: 96px clamp(16px, 4vw, 56px) 40px; }
+.walk { position: absolute; inset: 0; z-index: 0; }
+.walk svg { width: 100%; height: 100%; animation: drift 40s linear infinite; }
+@keyframes drift { to { transform: translateX(-160px); } }
+.walk svg { width: calc(100% + 160px); }
+.walk::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, transparent, rgba(0,40,0,.45)); }
+.card { position: relative; z-index: 2; width: min(1120px, 100%); aspect-ratio: 1.72; display: grid; grid-template-columns: 1.05fr 1fr; background: #fbf1da;
+  border-radius: 6px; padding: 18px; gap: 0; transform: rotate(-2.2deg); box-shadow: 0 50px 80px -30px rgba(0,0,0,.6), 0 2px 0 #e9dcbc;
+  background-image: radial-gradient(rgba(120,80,30,.08) 1px, transparent 1.2px); background-size: 5px 5px; animation: land 1s var(--spring) both; }
+@keyframes land { from { transform: rotate(-9deg) translateY(40px) scale(.94); opacity: 0; } }
+.pic { position: relative; overflow: hidden; border-radius: 3px; background: var(--yellow); display: grid; place-items: center; }
+.pic::before { content: ""; position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, #ffb400 0 7.5deg, #ffd23d 7.5deg 15deg); animation: spin 60s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background:
+  radial-gradient(60% 120% at 25% 100%, var(--green) 60%, transparent 61%), radial-gradient(70% 140% at 85% 100%, #037f00 60%, transparent 61%); }
+.pic img { position: relative; z-index: 1; width: 78%; filter: drop-shadow(0 26px 24px rgba(120,50,0,.45)); animation: bob 5s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
+.pic .greet { position: absolute; z-index: 2; left: 6%; top: 5%; font: 400 clamp(1.6rem, 3vw, 2.8rem)/1 "Shrikhand", serif; color: var(--blue); transform: rotate(-6deg);
+  text-shadow: 3px 3px 0 #fff; }
+.pic .greet small { display: block; font: 400 .5em var(--hand); color: var(--ink); text-shadow: none; margin-left: 6px; }
+.txt { position: relative; padding: 4% 5% 4% 6%; border-left: 2px dashed rgba(29,19,12,.25); margin-left: 18px; display: flex; flex-direction: column; }
+.txt h1 { margin: 8% 0 0; font: 400 clamp(2.6rem, 6vw, 5.8rem)/.95 "Shrikhand", serif; color: var(--ember);
+  text-shadow: 3px 3px 0 var(--yellow), 6px 6px 0 var(--green), 9px 9px 0 var(--blue); }
+.txt .tr { margin: 10px 0 0; font: 400 1.35rem var(--hand); color: rgba(29,19,12,.7); }
+.txt p.body { margin: 18px 0 0; max-width: 30ch; font-size: 1.08rem; line-height: 1.5; color: rgba(29,19,12,.8); }
+.addr { margin-top: auto; font: 400 1.25rem/1.15 var(--hand); color: var(--ink); }
+.addr div { padding: 5px 0 4px; border-bottom: 1.5px solid rgba(29,19,12,.25); }
+.addr b { font: inherit; color: var(--blue); }
+.stamp { position: absolute; right: 4%; top: 4%; width: 116px; height: 140px; padding: 9px; transform: rotate(5deg);
+  background: radial-gradient(circle, transparent 3.6px, #fffaf0 4.2px) -6px -6px / 12px 12px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.stamp div { height: 100%; background: var(--green); color: #fff; display: grid; place-items: center; text-align: center; padding: 6px; }
+.stamp img { width: 46px; border-radius: 50%; }
+.stamp b { display: block; font: 400 1.9rem/1 var(--display); color: var(--yellow); }
+.stamp small { font: 700 .58rem var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.post { position: absolute; right: 6%; top: 57%; width: 140px; height: 140px; border-radius: 50%; border: 2.5px solid rgba(27,60,158,.55); color: rgba(27,60,158,.6);
+  display: grid; place-items: center; text-align: center; font: 700 .62rem/1.4 var(--body); letter-spacing: .16em; text-transform: uppercase; transform: rotate(-14deg); }
+.post::before, .post::after { content: ""; position: absolute; left: -70px; width: 100px; height: 12px; border-block: 2.5px solid rgba(27,60,158,.45); top: 40%; }
+.post::after { top: 56%; }
+.cta { position: absolute; z-index: 3; right: clamp(16px, 5vw, 72px); bottom: 30px; display: flex; gap: 12px; }
+.btn { padding: 17px 26px; border-radius: 999px; font-weight: 700; background: var(--yellow); color: var(--ink); box-shadow: 0 6px 0 #c58f00, 0 20px 30px -10px rgba(0,0,0,.5); transition: transform .2s var(--spring); }
+.btn:hover { transform: translateY(-3px) rotate(-2deg); }
+.btn2 { padding: 17px 24px; border-radius: 999px; font-weight: 700; background: #fff; color: var(--green-d); box-shadow: 0 6px 0 #cfc4a6; }
+@media (max-width: 860px) {
+  .hero { padding: 84px 14px 120px; place-items: start center; }
+  .card { aspect-ratio: auto; grid-template-columns: 1fr; padding: 12px; transform: rotate(-1.5deg); }
+  .pic { aspect-ratio: 1.35; } .pic img { width: 62%; }
+  .txt { border-left: 0; border-top: 2px dashed rgba(29,19,12,.25); margin: 12px 0 0; padding: 16px 8px 6px; }
+  .txt h1 { margin: 0; font-size: 2.7rem; } .txt .tr { font-size: 1.1rem; } .txt p.body { display: none; }
+  .addr { margin-top: 12px; font-size: 1.05rem; }
+  .stamp { width: 82px; height: 100px; top: auto; bottom: 34%; right: 6%; } .stamp b { font-size: 1.4rem; } .stamp img { width: 30px; } .stamp small { display: none; }
+  .post { display: none; }
+  .cta { left: 14px; right: 14px; bottom: 22px; } .btn, .btn2 { flex: 1; display: grid; place-items: center; text-align: center; padding: 16px 12px; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="hero">
+  <div class="walk" aria-hidden="true"><svg preserveAspectRatio="xMinYMin slice"><defs>
+    <pattern id="w" width="160" height="72" patternUnits="userSpaceOnUse">
+      <rect width="160" height="72" fill="#03870a"/>
+      <path d="M0 18 C30 2 50 2 80 18 S130 34 160 18 L160 40 C130 56 110 56 80 40 S30 24 0 40 Z" fill="#f4ead0"/>
+    </pattern></defs><rect width="100%" height="100%" fill="url(#w)"/></svg></div>
+  <article class="card">
+    <div class="pic"><p class="greet">Lembranças<small>(recuerdos) del Brasil</small></p><img src="/assets/hero/plato.webp" alt="Plato de pollo a la brasa con guarnición"></div>
+    <div class="txt">
+      <div class="stamp"><div><span><img src="/assets/img/logo.webp" alt=""><b>Bs 41</b><small>el cuarto</small></span></div></div>
+      <div class="post">Santa Cruz<br>· 11:00 a 23:00 ·<br>Bolivia</div>
+      <h1>Tá bom<br>demais.</h1>
+      <p class="tr">(“está buenísimo”, en portugués)</p>
+      <p class="body">Pollo a la brasa dorado lento, con papa, plátano, fideo y arroz. Y hamburguesas para la mesa.</p>
+      <div class="addr"><div>Para: <b>vos, que tenés hambre</b></div><div>Santos Dumont · El Palmar · Radial 13 · Mutualista</div><div>Santa Cruz de la Sierra</div></div>
+    </div>
+  </article>
+  <div class="cta"><a class="btn" href="https://wa.me/59174965650">Pedir por WhatsApp →</a><a class="btn2" href="#">Ver la carta</a></div>
+</section>
+<div class="mk-tag">Hero 8 · Postal <a href="./">ver los 5</a></div>
+</body></html>

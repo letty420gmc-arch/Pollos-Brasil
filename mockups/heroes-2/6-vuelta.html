@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 6 · La vuelta · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: the menu turns like the asador. Dishes ride a carousel; the one in front is lit,
+   named and priced, and you add it from there. Drag, swipe, arrows or wait. */
+body { background: #f7ead0; }
+.mk-nav { color: var(--ink); }
+.mk-nav__go { background: var(--ink); color: var(--yellow); }
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden;
+  background: radial-gradient(60% 55% at 50% 62%, #fff8e6 0%, rgba(255,248,230,0) 70%), radial-gradient(120% 90% at 50% 120%, #f1c98a 0%, #f7ead0 60%); }
+.bg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.bg span { font: 400 clamp(8rem, 30vw, 30rem)/.8 var(--display); color: transparent; -webkit-text-stroke: 2px rgba(255,102,42,.28); white-space: nowrap; transform: translateY(6%); transition: opacity .4s; }
+.head { position: absolute; left: clamp(20px, 4vw, 56px); top: 118px; z-index: 5; max-width: 460px; }
+.head small { font: 700 .78rem var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--ember); }
+.head h1 { margin: 10px 0 0; font: 400 clamp(2.6rem, 5vw, 4.4rem)/.95 var(--display); }
+.head h1 em { font-style: normal; color: var(--green); }
+.stage { position: absolute; left: 0; right: 0; top: 30%; bottom: 14%; touch-action: pan-y; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.floor { position: absolute; left: 50%; top: 74%; width: min(86vw, 1100px); aspect-ratio: 5 / 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120,60,10,.22), rgba(120,60,10,0)); }
+.it { position: absolute; left: 50%; top: 50%; width: min(30vw, 440px); aspect-ratio: 1; margin: calc(min(30vw, 440px) / -2) 0 0 calc(min(30vw, 440px) / -2); will-change: transform; }
+.it img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 26px rgba(80,35,5,.35)); pointer-events: none; user-select: none; }
+.panel { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 7%; z-index: 6; width: min(360px, 90vw); padding: 22px 24px; border-radius: 26px; background: #fff; box-shadow: 0 30px 60px -30px rgba(80,35,5,.45); }
+.panel small { font: 700 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: rgba(29,19,12,.55); }
+.panel h2 { margin: 6px 0 4px; font: 400 1.9rem/1 var(--display); }
+.panel p { margin: 0 0 16px; font-size: .92rem; color: rgba(29,19,12,.7); min-height: 2.6em; }
+.panel .row { display: flex; align-items: center; gap: 12px; }
+.price { font: 400 2.6rem/1 var(--display); color: var(--ember); } .price sup { font-size: .45em; vertical-align: .9em; margin-right: 3px; }
+.add { margin-left: auto; padding: 15px 22px; border-radius: 999px; background: var(--green); color: #fff; font-weight: 700; box-shadow: 0 5px 0 var(--green-d); transition: transform .2s var(--spring); }
+.add:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-d); }
+.add.ok { background: var(--ink); box-shadow: 0 5px 0 #000; }
+.ctrl { position: absolute; left: clamp(20px, 4vw, 56px); bottom: 7%; z-index: 6; display: flex; align-items: center; gap: 12px; }
+.ctrl button { width: 58px; height: 58px; border-radius: 50%; background: #fff; font-size: 1.4rem; box-shadow: 0 12px 24px -14px rgba(80,35,5,.6); transition: transform .2s var(--spring); }
+.ctrl button:hover { transform: scale(1.08); }
+.ctrl span { font: 400 1.5rem var(--hand); color: var(--ember); margin-left: 8px; }
+.ticks { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 6; display: flex; gap: 6px; }
+.ticks i { width: 22px; height: 4px; border-radius: 4px; background: rgba(29,19,12,.18); transition: width .3s, background .3s; }
+.ticks i.on { width: 44px; background: var(--ember); }
+.cartpill { position: absolute; right: clamp(20px, 4vw, 56px); top: 96px; z-index: 6; padding: 8px 14px; border-radius: 999px; background: var(--yellow); font-weight: 700; font-size: .85rem; opacity: 0; transform: translateY(-8px); transition: .3s var(--spring); }
+.cartpill.on { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .head { top: 92px; right: 20px; } .head h1 { font-size: 2.5rem; }
+  .stage { top: 30%; bottom: 32%; }
+  .it { width: 62vw; margin: -31vw 0 0 -31vw; }
+  .panel { left: 18px; right: 18px; width: auto; bottom: 18px; padding: 18px; } .panel h2 { font-size: 1.5rem; } .panel p { display: none; }
+  .ctrl { bottom: auto; top: 64%; left: 18px; right: 18px; justify-content: space-between; } .ctrl span { display: none; }
+  .ctrl button { width: 48px; height: 48px; }
+  .ticks { display: none; } .cartpill { top: 74px; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="hero">
+  <div class="bg"><span id="bgw">BRASA</span></div>
+  <div class="head"><small>Pollo a la brasa · Santa Cruz</small><h1>Dale una vuelta <em>a la carta.</em></h1></div>
+  <div class="cartpill" id="pill">🛒 1 en tu pedido</div>
+  <div class="stage" id="stage"><div class="floor"></div></div>
+  <div class="ctrl"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button><span>arrastrá para girar</span></div>
+  <div class="panel" aria-live="polite"><small id="pk">Pollo</small><h2 id="pn"></h2><p id="pd"></p>
+    <div class="row"><span class="price" id="pp"></span><button class="add" id="add">+ Agregar</button></div></div>
+  <div class="ticks" id="ticks"></div>
+</section>
+<div class="mk-tag">Hero 6 · La vuelta <a href="./">ver los 5</a></div>
+<script>
+const D = [
+  ["cuarto-pierna", "Pollo", "Cuarto brasa · pierna", "Con papa, plátano, fideo y arroz.", 41, "BRASA"],
+  ["hamburguesa-brazuka", "Hamburguesa", "Brazuka", "Doble carne, queso y papas.", 49, "BURGER"],
+  ["medio-pollo", "Pollo", "Medio pollo", "Para dos, con toda la guarnición.", 85, "MEDIO"],
+  ["coca-2l", "Bebida", "Coca-Cola 2 L", "Bien fría, para la mesa.", 22, "FRÍA"],
+  ["pollo-entero", "Pollo", "Pollo entero", "La familia entera, guarnición doble.", 169, "ENTERO"],
+  ["hamburguesa-rio", "Hamburguesa", "Río", "Carne, huevo, jamón y queso.", 42, "RÍO"],
+  ["cuarto-pecho", "Pollo", "Cuarto brasa · pecho", "Con papa, plátano, fideo y arroz.", 43, "PECHO"],
+  ["porcion-platano", "Porción", "Plátano frito", "Dulce y dorado, para acompañar.", 15, "EXTRA"],
+];
+const N = D.length, stage = document.getElementById("stage"), $ = (id) => document.getElementById(id);
+const els = D.map(([id]) => { const d = document.createElement("div"); d.className = "it"; d.innerHTML = `<img src="/assets/menu/${id}.webp" alt="" draggable="false">`; stage.appendChild(d); return d; });
+$("ticks").innerHTML = D.map(() => "<i></i>").join("");
+let rot = 0, target = 0, cur = -1, count = 0;
+const mob = () => innerWidth < 760;
+function frame() {
+  rot += (target - rot) * 0.09;
+  const R = mob() ? innerWidth * 0.62 : Math.min(innerWidth * 0.36, 560);
+  els.forEach((el, i) => {
+    const t = (i / N) * Math.PI * 2 - rot, z = Math.cos(t), x = Math.sin(t) * R;
+    const s = 0.26 + 0.92 * ((z + 1) / 2) ** 5, y = (1 - z) * -50;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
+    el.style.zIndex = Math.round(z * 100) + 100;
+    el.style.opacity = z < 0.4 ? Math.max(0, (z + 0.3) / 0.7) : 1;
+    el.style.filter = z < 0.6 ? `blur(${(0.6 - z) * 3}px) saturate(${0.6 + z * 0.4})` : "none";
+  });
+  const front = ((Math.round(target / (Math.PI * 2 / N)) % N) + N) % N;
+  if (front !== cur) show(front);
+  requestAnimationFrame(frame);
+}
+function show(i) {
+  cur = i; const [, k, n, d, p, w] = D[i];
+  $("pk").textContent = k; $("pn").textContent = n; $("pd").textContent = d; $("pp").innerHTML = `<sup>Bs</sup>${p}`; $("bgw").textContent = w; $("bgw").style.fontSize = Math.min(30, 150 / w.length) + "vw";
+  $("add").classList.remove("ok"); $("add").textContent = "+ Agregar";
+  [...$("ticks").children].forEach((t, j) => t.classList.toggle("on", j === i));
+}
+const step = (dir) => { target += dir * (Math.PI * 2 / N); idle = 0; };
+$("next").onclick = () => step(1); $("prev").onclick = () => step(-1);
+$("add").onclick = () => { $("add").classList.add("ok"); $("add").textContent = "✓ Agregado"; count++; $("pill").textContent = `🛒 ${count} en tu pedido`; $("pill").classList.add("on"); idle = -6; };
+let dx0 = null, t0 = 0;
+stage.addEventListener("pointerdown", (e) => { dx0 = e.clientX; t0 = target; idle = -4; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener("pointermove", (e) => { if (dx0 != null) target = t0 - (e.clientX - dx0) / 260; });
+stage.addEventListener("pointerup", () => { dx0 = null; const s = Math.PI * 2 / N; target = Math.round(target / s) * s; });
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+let idle = 0; setInterval(() => { if (++idle > 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { step(1); idle = 0; } }, 1300);
+frame();
+</script>
+</body></html>

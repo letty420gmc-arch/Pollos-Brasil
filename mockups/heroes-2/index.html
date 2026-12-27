@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>5 heroes nuevos · Pollo Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+body { background: var(--paper); padding: 48px clamp(20px, 4vw, 56px) 80px; }
+h1 { margin: 0 0 6px; font: 400 clamp(2.2rem, 5vw, 3.6rem)/1 var(--display); }
+.lead { margin: 0 0 36px; color: rgba(29,19,12,.7); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.c { display: block; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 30px 50px -34px rgba(29,19,12,.5); transition: transform .35s var(--spring); }
+.c:hover { transform: translateY(-6px); }
+.c img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #eee; }
+.c div { padding: 16px 20px 20px; }
+.c b { font: 400 1.4rem var(--display); } .c p { margin: 6px 0 0; font-size: .9rem; color: rgba(29,19,12,.7); }
+.c span { display: inline-block; margin-top: 10px; font-size: .8rem; font-weight: 700; color: var(--green-d); }
+.now { margin-top: 30px; font-size: .9rem; } .now a { color: var(--green-d); font-weight: 700; }
+</style></head>
+<body>
+<h1>5 heroes nuevos para Pollo Brasil</h1>
+<p class="lead">Cada uno es una página real, con las fotos, videos y precios del sitio. Abrilos también en el celular.</p>
+<div class="grid">
+  <a class="c" href="6-vuelta.html"><img src="shots/6-desk.jpg" alt=""><div><b>6 · La vuelta</b><p>La carta gira como el asador: arrastrá o tocá las flechas, el plato de adelante se agrega desde ahí.</p><span>Abrir →</span></div></a>
+  <a class="c" href="7-fuego.html"><img src="shots/7-desk.jpg" alt=""><div><b>7 · Fuego</b><p>Negro total: el asador se ve solo a través de las letras de BRASA, con brasas que suben y siguen el cursor.</p><span>Abrir →</span></div></a>
+  <a class="c" href="8-postal.html"><img src="shots/8-desk.jpg" alt=""><div><b>8 · Postal de Copacabana</b><p>Una postal de los 70 tirada sobre la vereda de Copacabana. El plato es el sol, el precio es la estampilla.</p><span>Abrir →</span></div></a>
+  <a class="c" href="9-bento.html"><img src="shots/9-desk.jpg" alt=""><div><b>9 · Bento</b><p>Todo el restaurante en una pantalla, como una app: abierto ahora, la promo del día, el más pedido, el WhatsApp y las sucursales. En vivo.</p><span>Abrir →</span></div></a>
+  <a class="c" href="10-seleccion.html"><img src="shots/10-desk.jpg" alt=""><div><b>10 · La selección</b><p>El menú como equipo de fútbol en 4-3-3 sobre la cancha. El cuarto lleva la 10; tocás un jugador y lo convocás al pedido.</p><span>Abrir →</span></div></a>
+</div>
+<p class="now">El hero actual: <a href="/">pollo-brasil.vercel.app</a> · La primera tanda: <a href="../heroes/">heroes 1 a 5</a></p>
+</body></html>
