@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 3 · La comanda · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: industrial brutalist. Live asador video on the left; on the right a kitchen ticket prints your order line by line.
+   You tap a dish to change what the ticket prints, and the button sends it to WhatsApp. */
+body { background: var(--paper); }
+.mk-nav { color: #fff; }
+.mk-nav__go { background: var(--ink); color: var(--yellow); }
+.h { min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.vid { position: relative; overflow: hidden; background: #000; }
+.vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.2) contrast(1.05); }
+.vid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(251,241,218,.0)), linear-gradient(0deg, rgba(0,0,0,.55), transparent 40%), linear-gradient(180deg, rgba(0,0,0,.5), transparent 25%); }
+.live { position: absolute; z-index: 2; left: clamp(20px, 4vw, 56px); bottom: 34px; color: #fff; }
+.live span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 6px; background: var(--pollo); font: 700 .75rem/1 "Space Mono", monospace; letter-spacing: .14em; }
+.live span i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1s steps(2) infinite; }
+.live p { margin: 12px 0 0; font: 400 clamp(1.8rem, 3vw, 2.8rem)/1 var(--display); max-width: 14ch; }
+.side { position: relative; display: grid; grid-template-rows: auto 1fr; padding: 110px clamp(20px, 4vw, 56px) 40px; gap: 26px; overflow: hidden; }
+h1 { margin: 0; font: 400 clamp(3.2rem, 6.2vw, 6.6rem)/.86 var(--display); color: var(--ink); }
+h1 span { display: block; } h1 span:nth-child(2) { color: var(--green); padding-left: .6em; } h1 span:nth-child(3) { color: var(--ember); padding-left: 1.2em; }
+.desk { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: start; }
+.picks { display: grid; gap: 10px; }
+.pick { display: flex; align-items: center; gap: 10px; width: 210px; padding: 8px 14px 8px 8px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px #ead9b5; text-align: left; transition: transform .25s var(--spring), box-shadow .2s; }
+.pick img { width: 56px; height: 42px; object-fit: contain; }
+.pick b { display: block; font: 400 1rem/1.05 var(--display); }
+.pick small { font-size: .8rem; color: rgba(29,19,12,.6); }
+.pick[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--green), 0 10px 18px -10px rgba(0,94,0,.5); transform: translateX(6px); }
+.pick:hover { transform: translateX(4px); }
+.ticket { position: relative; justify-self: start; width: min(100%, 340px); padding: 24px 24px 34px; background: #fffdf7; color: #222; font: 400 .92rem/1.55 "Space Mono", monospace; box-shadow: 0 30px 40px -24px rgba(60,40,10,.5); rotate: 2deg; transform-origin: top center; animation: print 1s var(--ease) both;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) bottom / 18px 13px repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) bottom / 18px 13px repeat-x; }
+.ticket::before { content: ""; position: absolute; left: -20px; right: -20px; top: -10px; height: 14px; background: #2a2a2a; border-radius: 6px; }
+.t-head { text-align: center; border-bottom: 2px dashed #bbb; padding-bottom: 12px; margin-bottom: 12px; }
+.t-head b { display: block; font: 400 1.5rem/1 var(--display); color: var(--green-d); }
+.t-lines div { display: flex; justify-content: space-between; gap: 10px; animation: line .35s var(--ease) both; }
+.t-lines .sub { color: #777; font-size: .82rem; padding-left: 2ch; }
+.t-tot { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 2px dashed #bbb; font-weight: 700; font-size: 1.15rem; }
+.send { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 18px; padding: 15px; border-radius: 12px; background: var(--green); color: #fff; font: 700 1rem var(--body); box-shadow: 0 5px 0 var(--green-d); }
+.hand { position: absolute; left: clamp(20px, 4vw, 56px); bottom: 26px; font: 400 1.5rem/1.1 var(--hand); color: var(--ember); rotate: 8deg; }
+@keyframes print { from { clip-path: inset(0 0 100% 0); translate: 0 -20px; } to { clip-path: inset(0 0 -40px 0); } }
+@keyframes line { from { opacity: 0; translate: 0 -6px; } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 900px) {
+  .h { grid-template-columns: 1fr; }
+  .vid { min-height: 52svh; }
+  .side { padding: 30px 18px 40px; }
+  .desk { grid-template-columns: 1fr; }
+  .picks { grid-auto-flow: column; overflow-x: auto; grid-auto-columns: 200px; padding-bottom: 6px; }
+  .pick { width: auto; }
+  .ticket { justify-self: center; }
+  .hand { display: none; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="h">
+  <div class="vid"><video autoplay muted loop playsinline poster="/assets/hero/asador.webp"><source src="/assets/hero/asador.mp4" type="video/mp4"></video>
+    <div class="live"><span><i></i>EN EL ASADOR</span><p>Girando ahora mismo, en Santa Cruz.</p></div></div>
+  <div class="side">
+    <h1><span>Pedí.</span><span>Comé.</span><span>Repetí.</span></h1>
+    <div class="desk">
+      <div class="picks" id="picks"></div>
+      <div class="ticket" id="ticket"></div>
+    </div>
+    <p class="hand">↑ tocá un plato, la comanda se arma sola</p>
+  </div>
+</section>
+<div class="mk-tag">Hero 3 · La comanda <a href="./">ver los 5</a></div>
+<script src="/js/data.js"></script>
+<script>
+  // Prices and names come from js/data.js, the same source as the live site.
+  const CAT = POLLO.catalog();
+  const PICKS = ["cuarto-pierna", "medio-pollo", "pollo-entero", "hamburguesa-brazuka"];
+  const CUT = {}; POLLO.menu.forEach((c) => c.items.forEach((it) => (CUT[it.id] = it.cut)));
+  let sel = "cuarto-pierna";
+  const picks = document.getElementById("picks"), ticket = document.getElementById("ticket");
+  picks.innerHTML = PICKS.map((id) => `<button class="pick" data-id="${id}" aria-pressed="${id === sel}"><img src="/${CUT[id]}" alt=""><span><b>${CAT[id].name}</b><small>Bs ${CAT[id].price}</small></span></button>`).join("");
+  function print() {
+    const it = CAT[sel], soda = CAT["coca-2l"], withSides = CAT[sel].cat === "pollos";
+    const t = new Date(), hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+    const lines = [[`1 × ${it.name}`, `Bs ${it.price}`]];
+    if (withSides) lines.push(["+ papa · plátano · fideo · arroz", "", "sub"]);
+    lines.push([`1 × ${soda.name}`, `Bs ${soda.price}`]);
+    ticket.innerHTML = `<div class="t-head"><b>Pollo Brasil</b>COMANDA · ${hh}</div><div class="t-lines">${lines.map((l, i) => `<div class="${l[2] || ""}" style="animation-delay:${0.5 + i * 0.25}s"><span>${l[0]}</span><span>${l[1]}</span></div>`).join("")}</div>
+      <div class="t-tot"><span>TOTAL</span><span>Bs ${it.price + soda.price}</span></div><a class="send" href="#">Mandar por WhatsApp →</a>`;
+    ticket.style.animation = "none"; void ticket.offsetWidth; ticket.style.animation = "";
+  }
+  picks.addEventListener("click", (e) => { const b = e.target.closest(".pick"); if (!b) return; sel = b.dataset.id; picks.querySelectorAll(".pick").forEach((x) => x.setAttribute("aria-pressed", x === b)); print(); });
+  print();
+</script>
+</body></html>

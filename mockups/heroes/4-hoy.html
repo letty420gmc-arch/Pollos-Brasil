@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 4 · Hoy en el asador · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: maximalist night menu board. The hero changes with the day: today's name huge, today's deal (or the cuarto),
+   and the whole carta streaming past in two marquees. */
+body { background: var(--coal); color: var(--cream); }
+.mk-nav__go { background: var(--yellow); color: var(--coal); }
+.h { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; padding-top: 90px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse 60% 50% at 60% 55%, rgba(255,102,42,.45), transparent 70%), radial-gradient(ellipse 50% 40% at 20% 100%, rgba(255,195,0,.18), transparent 70%), var(--coal); }
+.day { position: absolute; inset: 70px 0 auto; z-index: -1; text-align: center; font: 400 clamp(8rem, 24vw, 26rem)/.8 var(--display); text-transform: uppercase; color: transparent; -webkit-text-stroke: 2px rgba(255,195,0,.3); white-space: nowrap; animation: slide 1.2s var(--ease) both; }
+.main { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 3vw; padding: 0 clamp(20px, 4vw, 56px); }
+.kicker { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: var(--yellow); color: var(--coal); font-weight: 700; font-size: .9rem; }
+.kicker i { width: 10px; height: 10px; border-radius: 50%; background: var(--pollo); animation: ping 1.4s infinite; }
+h1 { margin: 22px 0 14px; font: 400 clamp(3rem, 6vw, 6.4rem)/.9 var(--display); }
+h1 em { font-style: normal; color: var(--yellow); }
+.deal { margin: 0 0 30px; max-width: 40ch; font-size: 1.08rem; line-height: 1.5; color: rgba(255,246,224,.78); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.price { font: 400 clamp(3.4rem, 6vw, 5.6rem)/1 var(--display); color: var(--yellow); }
+.price small { font-size: .35em; margin-right: 4px; } .price s { margin-left: 12px; font: 600 1.2rem var(--body); color: rgba(255,246,224,.4); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 18px 30px; border-radius: 18px; background: var(--green); color: #fff; font-weight: 700; font-size: 1.05rem; box-shadow: 0 6px 0 var(--green-d), 0 0 40px -6px rgba(4,160,1,.7); transition: transform .3s var(--spring); }
+.btn:hover { transform: translateY(-3px); }
+.next { margin-top: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+.next span { padding: 8px 12px; border-radius: 12px; background: rgba(255,246,224,.07); font-size: .85rem; color: rgba(255,246,224,.7); }
+.next b { color: var(--cream); }
+.show { position: relative; aspect-ratio: 1.15; display: grid; place-items: center; }
+.show::before { content: ""; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgba(255,195,0,.16) 0 6deg, transparent 6deg 18deg); animation: spin 40s linear infinite; }
+.pile { position: relative; width: 100%; height: 100%; }
+.pile img { position: absolute; left: var(--x); top: var(--y); width: var(--w); translate: -50% -50%; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); animation: pop .8s var(--spring) both; animation-delay: var(--d); }
+.burst { position: absolute; right: 6%; top: 6%; z-index: 3; width: 130px; height: 130px; display: grid; place-content: center; text-align: center; background: var(--pollo); color: #fff; font: 400 1.5rem/1 var(--display); rotate: -10deg; animation: wob 2.4s ease-in-out infinite;
+  clip-path: polygon(50% 0, 61% 12%, 77% 5%, 80% 21%, 96% 24%, 89% 39%, 100% 50%, 89% 61%, 96% 76%, 80% 79%, 77% 95%, 61% 88%, 50% 100%, 39% 88%, 23% 95%, 20% 79%, 4% 76%, 11% 61%, 0 50%, 11% 39%, 4% 24%, 20% 21%, 23% 5%, 39% 12%); }
+.burst small { font: 700 .66rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+.marq { overflow: hidden; padding: 10px 0; border-top: 1px solid rgba(255,246,224,.1); }
+.track { display: flex; gap: 14px; width: max-content; animation: marq 50s linear infinite; }
+.marq--b .track { animation-direction: reverse; animation-duration: 60s; }
+.marq:hover .track { animation-play-state: paused; }
+.mi { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; background: rgba(255,246,224,.06); white-space: nowrap; }
+.mi img { width: 54px; height: 44px; object-fit: contain; }
+.mi b { font: 400 1.05rem var(--display); } .mi span { color: var(--yellow); font-weight: 700; }
+@keyframes slide { from { opacity: 0; translate: 0 30%; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes pop { from { opacity: 0; scale: .5; } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(232,52,28,.7); } 80%, 100% { box-shadow: 0 0 0 10px rgba(232,52,28,0); } }
+@keyframes wob { 50% { rotate: -4deg; scale: 1.06; } }
+@keyframes marq { to { translate: -50% 0; } }
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; text-align: center; padding-bottom: 20px; }
+  .show { order: -1; width: 100%; margin-top: 10px; }
+  .row, .next { justify-content: center; } .deal { margin-left: auto; margin-right: auto; }
+  .burst { width: 96px; height: 96px; font-size: 1.15rem; }
+  .day { font-size: 30vw; top: 90px; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="h">
+  <div class="day" id="day" aria-hidden="true">hoy</div>
+  <div class="main">
+    <div>
+      <span class="kicker"><i></i><span id="kick">Hoy en el asador</span></span>
+      <h1 id="title">Hoy hay <em>pollo.</em></h1>
+      <p class="deal" id="deal"></p>
+      <div class="row"><span class="price" id="price"></span><a class="btn" href="#">Pedir ahora →</a></div>
+      <div class="next" id="next"></div>
+    </div>
+    <div class="show"><div class="pile" id="pile"></div><div class="burst" id="burst" hidden></div></div>
+  </div>
+  <div><div class="marq"><div class="track" id="m1"></div></div><div class="marq marq--b"><div class="track" id="m2"></div></div></div>
+</section>
+<div class="mk-tag">Hero 4 · Hoy en el asador <a href="./">ver los 5</a></div>
+<script src="/js/data.js"></script>
+<script>
+  // Everything here is real data from js/data.js: today's promo if there is one, otherwise the cuarto; the next promos; the whole menu.
+  const CAT = POLLO.catalog(), DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const CUT = {}; POLLO.menu.forEach((c) => c.items.forEach((it) => (CUT[it.id] = it.cut)));
+  const forced = new URLSearchParams(location.search).get("dia"); // ?dia=4 previews a Thursday
+  const day = forced != null ? +forced : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: "America/La_Paz", weekday: "short" }).format(new Date()));
+  const $ = (id) => document.getElementById(id);
+  $("day").textContent = DAYS[day];
+  const promo = POLLO.combos.find((c) => c.day === day);
+  const pile = (ids) => { const n = ids.length, s = n >= 4 ? [[32, 34, 46], [68, 34, 46], [30, 68, 50], [70, 68, 50]] : n === 2 ? [[34, 52, 60], [66, 50, 60]] : [[50, 52, 92]];
+    return ids.slice(0, 4).map((id, i) => `<img src="/${CUT[id]}" alt="" style="--x:${s[i][0]}%;--y:${s[i][1]}%;--w:${s[i][2]}%;--d:${0.3 + i * 0.12}s">`).join(""); };
+  if (promo) {
+    const parts = promo.parts.reduce((a, p) => a + CAT[p].price, 0), food = promo.parts.filter((p) => CAT[p].kind !== "drink");
+    $("kick").textContent = `Hoy es ${DAYS[day]}`; $("title").innerHTML = `${promo.name.replace("Promo ", "")}: <em>hoy sí.</em>`;
+    $("deal").textContent = promo.note; $("price").innerHTML = `<small>Bs</small>${promo.price}<s>Bs ${parts}</s>`;
+    $("pile").innerHTML = pile(food); const b = $("burst"); b.hidden = false; b.innerHTML = `<small>Ahorrás</small>Bs ${parts - promo.price}`;
+  } else {
+    const it = CAT["cuarto-pierna"];
+    $("kick").textContent = `Hoy, ${DAYS[day]}, en el asador`; $("title").innerHTML = `Hoy hay <em>pollo.</em><br>Como siempre.`;
+    $("deal").textContent = `${it.name}: ${it.desc}`; $("price").innerHTML = `<small>Bs</small>${it.price}`; $("pile").innerHTML = pile(["cuarto-pierna"]);
+  }
+  $("next").innerHTML = POLLO.combos.filter((c) => c.day != null && c.day !== day).map((c) => { const w = (c.day - day + 7) % 7; return `<span><b>${DAYS[c.day]}</b> · ${c.name} Bs ${c.price} · ${w === 1 ? "mañana" : "en " + w + " días"}</span>`; }).join("");
+  const items = POLLO.menu.flatMap((c) => c.items).filter((it) => it.cut);
+  const chip = (it) => `<span class="mi"><img src="/${it.cut}" alt=""><b>${it.name}</b><span>Bs ${it.price}</span></span>`;
+  const half = Math.ceil(items.length / 2), a = items.slice(0, half), b2 = items.slice(half);
+  $("m1").innerHTML = [...a, ...a].map(chip).join(""); $("m2").innerHTML = [...b2, ...b2].map(chip).join("");
+</script>
+</body></html>

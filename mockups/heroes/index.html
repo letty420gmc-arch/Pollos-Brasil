@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>5 heroes · Pollo Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+body { background: var(--paper); padding: 48px clamp(20px, 4vw, 56px) 80px; }
+h1 { margin: 0 0 6px; font: 400 clamp(2.2rem, 5vw, 3.6rem)/1 var(--display); }
+.lead { margin: 0 0 36px; color: rgba(29,19,12,.7); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.c { display: block; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 30px 50px -34px rgba(29,19,12,.5); transition: transform .35s var(--spring); }
+.c:hover { transform: translateY(-6px); }
+.c img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #eee; }
+.c div { padding: 16px 20px 20px; }
+.c b { font: 400 1.4rem var(--display); } .c p { margin: 6px 0 0; font-size: .9rem; color: rgba(29,19,12,.7); }
+.c span { display: inline-block; margin-top: 10px; font-size: .8rem; font-weight: 700; color: var(--green-d); }
+.now { margin-top: 30px; font-size: .9rem; } .now a { color: var(--green-d); font-weight: 700; }
+</style></head>
+<body>
+<h1>5 heroes para Pollo Brasil</h1>
+<p class="lead">Cada uno es una página real, con las fotos, videos y precios del sitio. Abrilos también en el celular.</p>
+<div class="grid">
+  <a class="c" href="1-cartel.html"><img src="shots/1-desk.jpg" alt=""><div><b>1 · El cartel</b><p>Póster industrial: la palabra BRASA gigante y el cuarto rompiéndola. Papel kraft naranja.</p><span>Abrir →</span></div></a>
+  <a class="c" href="2-bandeira.html"><img src="shots/2-desk.jpg" alt=""><div><b>2 · La bandera</b><p>La bandera de Brasil es el layout: el plato es el globo azul y gira. Juguetón y muy de marca.</p><span>Abrir →</span></div></a>
+  <a class="c" href="3-comanda.html"><img src="shots/3-desk.jpg" alt=""><div><b>3 · La comanda</b><p>Video del asador en vivo y una comanda que se imprime con lo que tocás. El hero ya arma el pedido.</p><span>Abrir →</span></div></a>
+  <a class="c" href="4-hoy.html"><img src="shots/4-desk.jpg" alt=""><div><b>4 · Hoy en el asador</b><p>Cambia cada día: el nombre del día gigante, la promo de hoy y toda la carta pasando en marquesina.</p><span>Abrir → (probá <code>?dia=4</code> para ver un jueves)</span></div></a>
+  <a class="c" href="5-cine.html"><img src="shots/5-desk.jpg" alt=""><div><b>5 · Cine</b><p>El asador a pantalla completa, titular editorial enorme y una tarjeta de vidrio con los más pedidos.</p><span>Abrir →</span></div></a>
+</div>
+<p class="now">El hero actual: <a href="/">pollo-brasil.vercel.app</a></p>
+</body></html>

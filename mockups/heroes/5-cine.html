@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 5 · Cine · Pollo Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction: cinematic editorial. The asador fills the screen, the line is set huge and low, and a glass order card
+   cycles through the best-sellers so the first click is already an order. */
+body { background: #000; color: #fff; }
+.mk-nav__go { background: rgba(255,255,255,.14); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.h { position: relative; min-height: 100svh; display: grid; align-items: end; padding: 110px clamp(20px, 4vw, 56px) 44px; overflow: hidden; isolation: isolate; }
+.h video { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; scale: 1.08; animation: push 18s ease-in-out infinite alternate; }
+.h::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 80% 70% at 60% 40%, transparent, rgba(0,0,0,.75)), linear-gradient(0deg, rgba(10,5,2,.92), transparent 55%), linear-gradient(180deg, rgba(0,0,0,.55), transparent 22%); }
+.h::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .16; pointer-events: none; mix-blend-mode: overlay; animation: grain .5s steps(4) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.grid { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px; }
+.eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-weight: 700; font-size: .82rem; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+.eyebrow::before { content: ""; width: 40px; height: 2px; background: var(--yellow); }
+h1 { margin: 0; font: 400 clamp(3.6rem, 9.2vw, 10.4rem)/.84 var(--display); letter-spacing: -.015em; }
+h1 .l { display: block; overflow: hidden; padding-bottom: .04em; }
+h1 .l > span { display: inline-block; animation: up 1.1s var(--ease) both; animation-delay: var(--d); }
+h1 .gold { background: linear-gradient(100deg, #ffd34d 10%, #ff8a1f 55%, #ffc300 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 .hand { font: 400 .42em/1 var(--hand); color: var(--yellow); vertical-align: .9em; margin-left: .2em; rotate: -6deg; display: inline-block; }
+.foot { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; margin-top: 30px; color: rgba(255,255,255,.78); font-size: .98rem; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 18px 30px; border-radius: 999px; background: var(--yellow); color: var(--coal); font-weight: 700; font-size: 1.05rem; transition: transform .3s var(--spring); }
+.btn:hover { transform: translateY(-3px); }
+.facts { display: flex; gap: 22px; } .facts b { display: block; font: 400 1.5rem/1 var(--display); color: #fff; }
+.card { width: 330px; padding: 18px; border-radius: 28px; background: rgba(30,18,10,.42); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 40px 60px -30px rgba(0,0,0,.8); animation: card 1s .8s var(--spring) both; }
+.card__top { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.dots { display: flex; gap: 6px; } .dots i { width: 22px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; } .dots i.on::after { content: ""; display: block; height: 100%; background: var(--yellow); animation: bar 4s linear both; }
+.slide { position: relative; height: 190px; margin: 6px 0 4px; display: grid; place-items: center; }
+.slide img { position: absolute; max-height: 100%; max-width: 100%; filter: drop-shadow(0 22px 20px rgba(0,0,0,.6)); animation: swap .7s var(--spring) both; }
+.card h3 { margin: 0; font: 400 1.6rem/1 var(--display); }
+.card p { margin: 6px 0 14px; font-size: .86rem; line-height: 1.4; color: rgba(255,255,255,.7); min-height: 2.8em; }
+.add { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 18px; border-radius: 16px; background: var(--green); color: #fff; font-weight: 700; box-shadow: 0 5px 0 var(--green-d); }
+.add b { font: 400 1.25rem var(--display); color: var(--yellow); }
+@keyframes push { to { scale: 1.18; translate: -2% 1%; } }
+@keyframes grain { 25% { translate: -3% 2%; } 50% { translate: 2% -3%; } 75% { translate: -1% -2%; } }
+@keyframes up { from { translate: 0 110%; } }
+@keyframes card { from { opacity: 0; translate: 0 40px; } }
+@keyframes bar { from { width: 0; } to { width: 100%; } }
+@keyframes swap { from { opacity: 0; scale: .7; rotate: -12deg; } }
+@media (max-width: 900px) {
+  .h { padding-bottom: 28px; }
+  .grid { grid-template-columns: 1fr; gap: 26px; }
+  h1 { font-size: 15vw; }
+  .card { width: 100%; display: grid; grid-template-columns: 110px 1fr; gap: 4px 14px; padding: 14px; }
+  .card__top { grid-column: 1 / -1; }
+  .slide { height: 100px; grid-row: span 3; }
+  .card p { display: none; } .card h3 { font-size: 1.3rem; align-self: end; }
+  .facts { display: none; } .btn { width: 100%; justify-content: center; }
+}
+</style></head>
+<body>
+<nav class="mk-nav"><a class="mk-nav__logo" href="#"><img src="/assets/img/logo.webp" alt="">Pollo Brasil</a>
+  <div class="mk-nav__links"><a href="#">Menú</a><a href="#">Promos</a><a href="#">Sucursales</a></div><a class="mk-nav__go" href="#">Pedir</a></nav>
+<section class="h">
+  <video autoplay muted loop playsinline poster="/assets/hero/asador.webp"><source src="/assets/hero/asador.mp4" type="video/mp4"></video>
+  <div class="grid">
+    <div>
+      <div class="eyebrow">Pollo a la brasa · Santa Cruz</div>
+      <h1><span class="l"><span style="--d:.1s">Dorado</span> <span style="--d:.18s">por fuera.</span></span>
+          <span class="l"><span class="gold" style="--d:.3s">Jugoso</span> <span style="--d:.38s">por dentro.</span><span class="hand" style="--d:.5s">al estilo Brasil</span></span></h1>
+      <div class="foot"><a class="btn" href="#">Pedir por WhatsApp →</a>
+        <div class="facts"><span><b>4</b>sucursales</span><span><b>Bs 41</b>el cuarto completo</span></div></div>
+    </div>
+    <aside class="card" aria-label="Los más pedidos">
+      <div class="card__top"><span>Los más pedidos</span><span class="dots" id="dots"></span></div>
+      <div class="slide" id="slide"></div>
+      <h3 id="cn"></h3><p id="cd"></p>
+      <a class="add" href="#" id="add"><span>+ Agregar</span><b id="cp"></b></a>
+    </aside>
+  </div>
+</section>
+<div class="mk-tag">Hero 5 · Cine <a href="./">ver los 5</a></div>
+<script src="/js/data.js"></script>
+<script>
+  // The card cycles through real dishes from js/data.js every 4 s.
+  const ALL = {}; POLLO.menu.forEach((c) => c.items.forEach((it) => (ALL[it.id] = it)));
+  const LIST = ["cuarto-pecho", "pollo-entero", "hamburguesa-brazuka", "medio-pollo"].map((id) => ALL[id]);
+  const $ = (id) => document.getElementById(id); let i = 0;
+  function show() { const it = LIST[i];
+    $("slide").innerHTML = `<img src="/${it.cut}" alt="${it.name}">`; $("cn").textContent = it.name; $("cd").textContent = it.desc; $("cp").textContent = "Bs " + it.price;
+    $("dots").innerHTML = LIST.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join(""); }
+  show(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { i = (i + 1) % LIST.length; show(); }, 4000);
+</script>
+</body></html>
