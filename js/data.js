@@ -147,7 +147,7 @@
       for (const it of cat.items) {
         out[it.id] = { id: it.id, name: it.name, price: it.price, cat: cat.id, desc: it.desc,
           kind: cat.id === "bebidas" ? "drink" : cat.id === "porciones" ? (it.id === "porcion-aji" ? "sauce" : "side") : "main",
-          veg: !!it.veg, hot: !!it.hot, img: it.img || null };
+          veg: !!it.veg, hot: !!it.hot, img: it.img || null, cut: it.cut || null };
       }
     }
     for (const c of POLLO.combos) {

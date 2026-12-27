@@ -253,21 +253,44 @@
     $("#mmore").hidden = true;
   }
   function selectTab(id) { if (!P.menu.some((c) => c.id === id)) return; curTab = id; showAll = false; renderMenu(); }
+  /* ---------- combos: each one is built from the dish cut-outs it contains ----------
+   * The stage piles up one cut-out per part (4 cuartos + a soda for the Jueves), over the
+   * promo's day written huge behind it. A day promo can only be added on its day (promoDayOk). */
+  const COMBO_THEME = { 2: "blue", 4: "green", 5: "ember" };
+  function comboPile(parts) {
+    const food = parts.filter((id) => CAT[id] && CAT[id].kind !== "drink" && CAT[id].cut), drink = parts.filter((id) => CAT[id] && CAT[id].kind === "drink" && CAT[id].cut);
+    const n = food.length;
+    const spots = n >= 4 ? [[30, 30, 46], [68, 30, 46], [26, 64, 50], [66, 64, 50]] : n === 3 ? [[28, 40, 50], [70, 40, 50], [48, 66, 56]] : n === 2 ? [[32, 52, 60], [66, 50, 60]] : [[50, 52, 84]];
+    const imgs = food.slice(0, 4).map((id, i) => { const [x, y, w] = spots[i]; return `<img class="pile__f" src="/${esc(CAT[id].cut)}" alt="" style="--x:${x}%;--y:${y}%;--w:${w}%;--d:${i * 90}ms" loading="lazy">`; });
+    if (drink[0]) imgs.unshift(`<img class="pile__drink" src="/${esc(CAT[drink[0]].cut)}" alt="" loading="lazy">`);
+    return imgs.join("") + (n > 1 ? `<span class="pile__x">×${n}</span>` : "");
+  }
+  function daysUntil(day, today) { return (day - today + 7) % 7; }
   function renderCombos() {
     const d = nowLocal().day;
-    $("#combosGrid").innerHTML = P.combos.map((c) => {
+    const week = ["L", "M", "M", "J", "V", "S", "D"], wk = [1, 2, 3, 4, 5, 6, 0];
+    $("#combosGrid").innerHTML = P.combos.map((c, i) => {
       const it = c.ref ? Object.assign({}, CAT[c.id], { note: CAT[c.id].desc }) : Object.assign({}, CAT[c.id], c);
-      const badge = c.ref ? "Para los peques" : c.day != null ? (c.day === d ? "¡Hoy!" : "Solo " + DAYS[c.day]) : "";
       const parts = !c.ref && c.parts && c.parts.length ? c.parts.reduce((a, p) => a + CAT[p].price, 0) : 0;
-      return `<article class="ccard${c.star ? " ccard--star" : ""}"><div class="ccard__img"><img src="/${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" width="720" height="540">${badge ? `<span class="ccard__badge">${esc(badge)}</span>` : ""}</div>
-        <div class="ccard__b"><h3 class="ccard__n">${esc(it.name)}</h3><p class="ccard__d">${esc(it.note || it.desc)}${parts > it.price ? ` Por separado: ${money(parts)}.` : ""}</p>
-        <div class="ccard__f"><span class="ccard__p"><small>Bs</small>${it.price}</span><button class="plus plus--cream" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}">+</button></div></div></article>`;
+      const save = parts > it.price ? parts - it.price : 0;
+      const isDay = c.day != null, today = isDay && c.day === d, wait = isDay ? daysUntil(c.day, d) : 0;
+      const theme = c.ref ? "yellow" : COMBO_THEME[c.day] || "green";
+      const stage = c.ref ? `<img class="combo__photo" src="/${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<span class="combo__day" aria-hidden="true">${esc(DAYS[c.day] || "")}</span><div class="pile">${comboPile(c.parts)}</div>`;
+      const status = c.ref ? `<span class="combo__chip">Todos los días</span>` : today ? `<span class="combo__chip combo__chip--live"><i></i>¡Hoy es ${esc(DAYS[c.day])}!</span>` : `<span class="combo__chip">Solo los ${esc(DAYS[c.day])} · ${wait === 1 ? "mañana" : `en ${wait} días`}</span>`;
+      const go = !isDay || today ? `<button class="dish__add combo__add" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}"><span>Agregar</span><b>${money(it.price)}</b></button>`
+        : `<span class="combo__wait">Volvé el ${esc(DAYS[c.day])} 🗓️</span>`;
+      return `<article class="combo combo--${i === 0 ? "feat" : "std"}${today ? " is-today" : ""}" data-theme="${theme}" style="--i:${i}">
+        <div class="combo__stage">${stage}${save ? `<span class="combo__save"><small>Ahorrás</small>Bs ${save}</span>` : ""}</div>
+        <div class="combo__b">${status}<h3 class="combo__n">${esc(it.name)}</h3><p class="combo__d">${esc(it.note || it.desc)}</p>
+          ${isDay ? `<ol class="combo__week" aria-label="Día de la promo">${wk.map((w, k) => `<li class="${w === c.day ? "on" : ""}${w === d ? " now" : ""}">${week[k]}</li>`).join("")}</ol>` : ""}
+          <div class="combo__f"><span class="combo__p"><small>Bs</small>${it.price}${parts > it.price ? `<s>Bs ${parts}</s>` : ""}</span>${go}</div></div></article>`;
     }).join("");
     $("#feat").innerHTML = P.featured.map((f) => {
       const it = CAT[f.ref];
-      return `<article class="fcard"><video data-autoplay muted playsinline loop preload="none" poster="/${esc(f.video)}.webp" width="540" height="960"><source data-src="/${esc(f.video)}.mp4" type="video/mp4"></video>
-        <div class="fcard__b"><span class="fcard__tag">${esc(f.tag)}</span><h4 class="fcard__n">${esc(it.name)}</h4><p class="fcard__d">${esc(it.desc)}</p>
-        <div class="fcard__f"><span class="fcard__p">${money(it.price)}</span><button class="plus plus--cream" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}">+</button></div></div></article>`;
+      return `<article class="reelcard"><video data-autoplay muted playsinline loop preload="none" poster="/${esc(f.video)}.webp" width="540" height="960"><source data-src="/${esc(f.video)}.mp4" type="video/mp4"></video>
+        <span class="reelcard__tag">${esc(f.tag)}</span><span class="reelcard__p"><small>Bs</small>${it.price}</span>
+        <div class="reelcard__b"><h4 class="reelcard__n">${esc(it.name)}</h4><p class="reelcard__d">${esc(it.desc)}</p>
+        <button class="dish__add" data-add="${esc(it.id)}" aria-label="Agregar ${esc(it.name)}"><span>Agregar</span><b>${money(it.price)}</b></button></div></article>`;
     }).join("");
   }
   function renderReels() {
@@ -706,7 +729,7 @@
     });
     // tilt cards
     document.addEventListener("pointermove", (e) => {
-      const c = e.target.closest(".tilt, .ccard, .ocard, .wcard");
+      const c = e.target.closest(".tilt, .ocard, .wcard");
       $$(".is-tilt").forEach((o) => { if (o !== c) { o.classList.remove("is-tilt"); o.style.removeProperty("--rx"); o.style.removeProperty("--ry"); } });
       if (!c) return;
       const r = c.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
